@@ -616,6 +616,15 @@ void print_imu()
 }
 void autonomous()
 {
+    gas_hold.state(100, pct);
+    // FDrive.VRUN(turn_minSpeed_without_stake,-turn_minSpeed_with_stake);
+    // vex::task::sleep(1000);
+    // FDrive.VRUN(0,0);
+
+    return ;
+
+
+
     //step 1 使用机械臂打平扣联队桩
    // lift_arm.spinTo(145,deg);
     lift_arm.spin(forward, 80, pct);

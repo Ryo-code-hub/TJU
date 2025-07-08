@@ -54,7 +54,7 @@ bool is_reverse = false; //传送带转动方向
 
 *************************************/
 const double turn_minSpeed_with_stake = 20.675; //转弯带桩最小速度
-const double turn_minSpeed_without_stake = 15.85; //转弯不带桩最小速度
+const double turn_minSpeed_without_stake = 12; //转弯不带桩最小速度
 const double fwd_minSpeed_with_stake = 11.75; //直行带桩最小速度
 const double fwd_minSpeed_without_stake = 11.25; //直行不带桩最小速度
 const double ft_minSpeed_with_stake = 6.5; //直行带桩的转弯最小速度
