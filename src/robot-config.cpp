@@ -135,7 +135,7 @@ inertial imu = inertial(PORT21);  // 第二个参数要写right
 pwm_out gas_pull = pwm_out(Brain.ThreeWirePort.G);//Right  夹子 pull
 pwm_out gas_push = pwm_out(Brain.ThreeWirePort.G);//Left    进攻钩 push
 pwm_out gas_lift = pwm_out(Brain.ThreeWirePort.G);//Down   推动滚轮吸两层
-pwm_out gas_hold = pwm_out(Brain.ThreeWirePort.G);//B     尾夹
+pwm_out gas_hold = pwm_out(Brain.ThreeWirePort.A);//B     尾夹
 pwm_out gas_head = pwm_out(Brain.ThreeWirePort.G);//A     莱茵敲头
 
 // 距离传感器
