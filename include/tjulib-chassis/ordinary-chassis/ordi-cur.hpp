@@ -99,9 +99,9 @@ namespace tjulib
                 prev_speed = finalTurnSpeed;
                 if(!fwd){ finalTurnSpeed = -finalTurnSpeed; }
                 VRUN((1+gamma)*finalTurnSpeed, (1-gamma)*finalTurnSpeed);
-                task::sleep(5);
+                task::sleep(2);
             }
-
+            printf("out\n");
             circleControl->resetpid();
 
             VRUN(0, 0);
@@ -136,7 +136,7 @@ namespace tjulib
             T theta_deg = optimalTurnAngle(theta_deg_dest, theta_deg_origin);
             // printf("theta_deg:%lf\n", theta_deg);
             // 计算gamma 左轮+ 右轮- 这里有疑问
-            T gamma = 3.5 * (car_width * sin(0.5 * theta_deg / toDegrees)) / (d); 
+            T gamma = 1.5 * (car_width * sin(0.5 * theta_deg / toDegrees)) / (d); 
             // printf("gamma:%lf\n", gamma);
             return gamma;
         }
@@ -197,7 +197,7 @@ namespace tjulib
             circleControl->resetpid();
 
             //  圆弧转向控制
-            while (!circleControl->overflag() || (fabs(error) >= 2)) // If within acceptable distance, PID output is zero.
+            while (!circleControl->overflag() && (fabs(error) >= 2)) // If within acceptable distance, PID output is zero.
             {
                 //printf("gamma: %lf",(double)(car_width/distance)*sin(3.14159*0.5*(targetDeg-currentAngle)/180));
                 //printf("targetDeg: %f \n", targetDeg);
@@ -218,6 +218,8 @@ namespace tjulib
                 
                 // 角度修正，通过角度修正，一方面把target和current两个angle都变换到-360~360之间，另一方面也变换为控制目标差值直接target-current的情况
                 error = GetDistance(position->globalPoint, target);
+                printf("globalPoint:%lf,%lf\n", position->globalPoint.x, position->globalPoint.y);
+                printf("error:%lf\n", error);
                 // gamma = CalcuGamma(target); // 转向算子
                 gamma =  CalcuGamma(target);
                 relativeDeg = getLocalDegree(target);
@@ -254,13 +256,13 @@ namespace tjulib
                 }else{
                     gamma = fabs(gamma) > max_gamma ? (flag * max_gamma) : gamma;
                 }
-                // printf("gamma_fixed:%lf\n", gamma);
-                // printf("finalTurnSpeed:%lf\n", finalTurnSpeed);
+                printf("gamma_fixed:%lf\n", gamma);
+                printf("finalTurnSpeed:%lf\n", finalTurnSpeed);
                 VRUN((1 + gamma)*finalTurnSpeed, (1 - gamma)*finalTurnSpeed);
 
                 last_error = error;
 
-                task::sleep(10);
+                task::sleep(5);
             }
 
             circleControl->resetpid();

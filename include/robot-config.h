@@ -33,7 +33,9 @@ extern double gps_offset_y;
 extern const double encoder_rotate_degree;
 extern double gps_x;
 extern double gps_y;
-extern double gps_heading;   
+extern double gps_heading;
+extern const double re_pos_dis;
+extern double lidar_dis;   
     
 extern double gps_x_small;
 extern double gps_y_small;
@@ -48,6 +50,12 @@ extern double set_convey_belt_spin_time;        // 用在自动函数convey_belt
 extern bool start_convey_belt_spin_for_time; // 用在自动函数convey_belt_spin_for_time中的参数
 
 extern bool is_reverse; //传送带转动方向
+extern bool Lidar_detect_open; //是否开启Lidar检测
+
+extern const double vertical_r;
+extern const double horizon_r;
+extern const double horizon_offset; // 水平编码器偏置
+extern const double vertical_offset; // 垂直编码器偏置
 
 extern const double turn_minSpeed_with_stake ; //转弯带桩最小速度
 extern const double turn_minSpeed_without_stake; //转弯不带桩最小速度
@@ -55,20 +63,6 @@ extern const double fwd_minSpeed_with_stake; //直行带桩最小速度
 extern const double fwd_minSpeed_without_stake; //直行不带桩最小速度
 extern const double ft_minSpeed_with_stake; //直行带桩转弯最小速度
 extern const double ft_minSpeed_without_stake; //直行不带桩转弯最小速度
-extern motor_group lift_and_base_left;
-extern motor_group lift_and_base_right;
-
-
-/*************************************
-
-        编码轮
-*************************************/
-extern const double vertical_r ;
-extern const double horizon_r ;
-extern const double horizon_offset;
-extern const double vertical_offset;
-extern rotation vertical_encoder; // 垂直编码器
-extern rotation horizon_encoder; // 水平编码器
 
 /*************************************
 
@@ -76,14 +70,16 @@ extern rotation horizon_encoder; // 水平编码器
 
 *************************************/
 extern brain Brain;
+
+extern const int32_t Serialport;
 extern motor L1;
 extern motor L2;
 extern motor L3;
-// extern motor L4;
+extern motor L4;
 extern motor R1;
 extern motor R2;
 extern motor R3;
-// extern motor R4;
+extern motor R4;
 
 extern motor_group lift_arm;
 extern motor_group roller_group;
@@ -100,7 +96,14 @@ extern pwm_out gas_pull;
 extern pwm_out gas_push;
 extern pwm_out gas_lift;
 extern pwm_out gas_hold;
+// extern pwm_out gas_hold2;
+// extern pwm_group gas_hold; // 尾夹
 extern pwm_out gas_head;
+extern pwm_out gas_up;
+extern digital_out gas_tail; // 尾夹
+extern digital_out gas_headLift;
+extern digital_out gas_clutch; // 离合
+extern digital_out gas_upTheCar; // 抬车
 
 extern inertial imu;
 
@@ -112,6 +115,9 @@ extern optical RING_OpticalSensor;
 extern rotation ArmRotationSensor;
 extern rotation roller_group_rotation;
 extern rotation encoder_rotation;
+
+extern rotation vertical_encoder; // 垂直编码器
+extern rotation horizon_encoder; // 水平编码器
 
 extern vex::gps GPS_;
 

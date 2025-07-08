@@ -97,10 +97,12 @@ namespace tjulib
             T targetDistant = inches;
             T startError = (position->LeftBaseDistance + position->RightBaseDistance) / 2;
             fwdControl->resetpid();
-
+            // printf("startError: %lf \n", startError);
             while (!fwdControl->overflag()) // If within acceptable distance, PID output is zero.
             {
                 targetDistant = inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2); // Obtain the closest angle to the target position
+                // printf("target Distance: %lf \n", targetDistant);
+                // printf("LeftBaseDistance: %lf \n", position->LeftBaseDistance);
                 if (std::fabs(targetDistant) <= fwdControl->params->errorThreshold)
                 {
                     fwdControl->cnt++;

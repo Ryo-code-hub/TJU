@@ -5,11 +5,11 @@ using namespace vex;
 /*************************************
 
         physical configurations
-
+301  235
 *************************************/
-const double car_width = 24/2.54*2;                      // 轮距
-const double r_wheel = 2.75/ 2;                        // 车轮半径
-const double gear_ratio = 1;                     // 底盘电机-轮的齿轮传动比（加速配比就大于1，减速配比就小于1）
+const double car_width = 30.13/2.54*2;                      // 轮距
+const double r_wheel = 3.25/ 2;                        // 车轮半径
+const double gear_ratio = 5.0/6;                     // 底盘电机-轮的齿轮传动比（加速配比就大于1，减速配比就小于1）
 const double r_motor = r_wheel * gear_ratio;         // 电机转角-电机转周的换算比
 const double cell = 24;                              // 一个地垫长度(inches)
 const double hOffset = 0;                           // 里程计偏置（inches）----从旋转中心向里程计轮延伸方向作垂线
@@ -20,11 +20,8 @@ double gps_offset_y = 6.21;                           // GPS的y轴方向偏置
 const double encoder_rotate_degree = 0;             // 编码轮旋转角度
 double set_convey_belt_spin_time = 0;                // 用在自动函数convey_belt_spin_for_time中的参数
 bool start_convey_belt_spin_for_time = false; // 用在自动函数convey_belt_spin_for_time中的参数
-
-const double vertical_r = 2/2;
-const double horizon_r = 2/2; 
-const double horizon_offset = 0; // 水平编码器偏置
-const double vertical_offset = 0; // 垂直编码器偏置
+bool Lidar_detect_open = false; // 是否开启Lidar检测
+double lidar_dis = 123;
 /*************************************
 
             state flags
@@ -48,6 +45,12 @@ bool half_ring_get = false;     // 半吸环
 
 
 bool is_reverse = false; //传送带转动方向
+const double re_pos_dis = 5.565;
+
+const double vertical_r = 2/2;
+const double horizon_r = 2/2; 
+const double horizon_offset = 1.75; // 水平编码器偏置
+const double vertical_offset = -3.5; // 垂直编码器偏置
 /*************************************
 
             minspeed config
@@ -57,7 +60,7 @@ const double turn_minSpeed_with_stake = 20.675; //转弯带桩最小速度
 const double turn_minSpeed_without_stake = 12; //转弯不带桩最小速度
 const double fwd_minSpeed_with_stake = 11.75; //直行带桩最小速度
 const double fwd_minSpeed_without_stake = 11.25; //直行不带桩最小速度
-const double ft_minSpeed_with_stake = 6.5; //直行带桩的转弯最小速度
+const double ft_minSpeed_with_stake = 12; //直行带桩的转弯最小速度
 const double ft_minSpeed_without_stake = 5; //直行不带桩的转弯最小速度
 /*************************************
 
@@ -67,27 +70,23 @@ const double ft_minSpeed_without_stake = 5; //直行不带桩的转弯最小速�
 // A global instance of brain used for printing to the V5 Brain screen
 brain  Brain;
 
-
-// 抬升臂
-motor lift_armMotorA = motor(PORT17, ratio18_1, false); //红电机
-motor lift_armMotorB = motor(PORT14, ratio18_1, true);
-motor_group lift_arm = motor_group(lift_armMotorA, lift_armMotorB);
-
-motor L1 = motor(PORT1, ratio18_1, true); 
+motor L1 = motor(PORT1, ratio18_1, true);
 motor L2 = motor(PORT2, ratio18_1, true);
 motor L3 = motor(PORT3, ratio18_1, false);
-// motor L4 = motor(PORT22, ratio6_1, true);
-// motor L5 = motor(PORT22, ratio6_1, false);
+// motor L4 = motor(PORT4, ratio6_1, false);
+// motor L5 = motor(PORT7, ratio6_1, true);
 
-motor R1 = motor(PORT8, ratio18_1,false);
-motor R2 = motor(PORT9, ratio18_1, true);
-motor R3 = motor(PORT10, ratio18_1, false);
-// motor R4 = motor(PORT22, ratio6_1, false); 
-// motor R5 = motor(PORT22, ratio6_1, true); 
+motor R1 = motor(PORT8, ratio6_1, false);
+motor R2 = motor(PORT9, ratio6_1, true);
+motor R3 = motor(PORT10, ratio6_1, false);
+// motor R4 = motor(PORT14, ratio6_1, true); 
+// motor R5 = motor(PORT14, ratio6_1, false); 
 
 std::vector<vex::motor*> _leftMotors = {&L1, &L2, &L3};
 std::vector<vex::motor*> _rightMotors = {&R1, &R2, &R3};
 
+const int32_t Serialport = vex::PORT15;
+// 4  6 7 
 
 // 底盘电机 - 八角底盘
 // motor lf1 = motor(PORT1, ratio18_1, false);
@@ -104,15 +103,14 @@ std::vector<vex::motor*> _rightMotors = {&R1, &R2, &R3};
 // std::vector<vex::motor*> _rfMotors = {&rf1, &rf2};
 // std::vector<vex::motor*> _rbMotors = {&rb1, &rb2};
 
-
-
-// 抬升臂和底盘组
-motor_group lift_and_base_left = motor_group(lift_armMotorB, L1, L2, L3);
-motor_group lift_and_base_right = motor_group(lift_armMotorA, R1, R2, R3);
+// 抬升臂
+motor lift_armMotorA = motor(PORT17, ratio18_1, false); //红电机
+motor lift_armMotorB = motor(PORT14, ratio18_1, true);
+motor_group lift_arm = motor_group(lift_armMotorA, lift_armMotorB);
 
 // 传送带
 motor convey_beltMotorA = motor(PORT7, ratio18_1, false);
-motor convey_beltMotorB = motor(PORT22, ratio18_1, false);
+motor convey_beltMotorB = motor(PORT22, ratio6_1, false);
 motor_group convey_belt = motor_group(convey_beltMotorA, convey_beltMotorB);
 
 // 吸球
@@ -132,11 +130,18 @@ motor side_bar = motor(PORT22, ratio18_1, false);
 inertial imu = inertial(PORT21);  // 第二个参数要写right
 
 // 气动件
-pwm_out gas_pull = pwm_out(Brain.ThreeWirePort.G);//Right  夹子 pull
-pwm_out gas_push = pwm_out(Brain.ThreeWirePort.G);//Left    进攻钩 push
-pwm_out gas_lift = pwm_out(Brain.ThreeWirePort.G);//Down   推动滚轮吸两层
-pwm_out gas_hold = pwm_out(Brain.ThreeWirePort.A);//B     尾夹
-pwm_out gas_head = pwm_out(Brain.ThreeWirePort.G);//A     莱茵敲头
+pwm_out gas_pull = pwm_out(Brain.ThreeWirePort.E);//left 夹子 pull 
+pwm_out gas_push = pwm_out(Brain.ThreeWirePort.H);//right    进攻钩 push 
+pwm_out gas_lift = pwm_out(Brain.ThreeWirePort.H);//Down  挂
+pwm_out gas_hold = pwm_out(Brain.ThreeWirePort.H);//B     尾夹 
+// pwm_out gas_hold2 = pwm_out(Brain.ThreeWirePort.A);//A     尾夹
+// pwm_group gas_hold = pwm_group(gas_hold1, gas_hold2); // 尾夹
+pwm_out gas_head = pwm_out(Brain.ThreeWirePort.H);//A     莱茵敲头
+pwm_out gas_up = pwm_out(Brain.ThreeWirePort.H);//up     抬头
+digital_out gas_tail = digital_out(Brain.ThreeWirePort.A);//down   尾夹 
+digital_out gas_headLift = digital_out(Brain.ThreeWirePort.D);//down   莱茵敲头抬起
+digital_out gas_clutch = digital_out(Brain.ThreeWirePort.C);//down   夹子
+digital_out gas_upTheCar = digital_out(Brain.ThreeWirePort.B);//down   抬车
 
 // 距离传感器
 distance RING_DistanceSensor = distance(PORT22);
@@ -151,10 +156,8 @@ rotation ArmRotationSensor = rotation(PORT22, false);
 rotation roller_group_rotation = rotation(PORT22,false);
 rotation encoder_rotation = rotation(PORT22,false);
 
-//编码轮
 rotation vertical_encoder = rotation(PORT13, false); // 垂直编码器
 rotation horizon_encoder = rotation(PORT12, false); // 水平编码器
-
 
 // vision signature
 vision::signature Red1 = vision::signature(1, 9051, 11375, 10213, -1977, -833, -1405, 1.6711680, 0);
@@ -173,11 +176,11 @@ vision::signature Stake_Blue = vision::signature(2,  -5461, -3919,  -4690, 7721,
 vision::signature Stake_Yellow = vision::signature(3,   -3313, -1611, -2462, -6767, -5311, -6039, 0.9483626, 0);
 // vision
 vision Vision = vision(PORT22, 50, Red1, Blue2);
-// vision Vision_front = vision(PORT22, 50, Stake_Red, Stake_Blue, Stake_Yellow);
+// vision Vision_front = vision(PORT5, 50, Stake_Red, Stake_Blue, Stake_Yellow);
 
-aivision::colordesc AIred(1,     193,      53,     104,   10.00,    0.20);
-aivision::colordesc AIgreen(2,      37,     196,     168,   10.00,    0.20);
-aivision::colordesc AIblue(3,      35,     137,     248,   16.00,    0.36);
+aivision::colordesc AIred(1,     204,      62,     84,   10.00,    0.51);
+aivision::colordesc AIgreen(2,      139,     155,     85,   18.00,    0.5);
+aivision::colordesc AIblue(3,      72,     169,     196,   18.00,    0.5);
 
 //Ai_vision
 
@@ -189,16 +192,6 @@ aivision::aiobjdesc b_ring = aivision::aiobjdesc(2);
 aivision AV = aivision(PORT22,AIred,AIgreen,AIblue,stake,r_ring,b_ring);
 
 bool RemoteControlCodeEnabled = true;
-
-#define  MANAGER_ROBOT    1
-
-#if defined(MANAGER_ROBOT)
-#pragma message("building for the manager")
-ai::robot_link       link( PORT22, "robot_32456_1", linkType::manager );
-#else
-#pragma message("building for the worker")
-ai::robot_link       link( PORT22, "robot_32456_1", linkType::worker );
-#endif
 
 /*************************************
 

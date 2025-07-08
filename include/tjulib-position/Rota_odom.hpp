@@ -63,16 +63,22 @@ namespace tjulib{
                 
                 
                 // VerticalPosition = (LeftSideMotorPosition + RightSideMotorPosition) / 2;
-
-                VerticalPosition = vertical_encoder.position(rotationUnits::deg) * vertical_r / 180*3.1415926535;
+                
+                // vertical_encoder.resetPosition();
+                // horizon_encoder.resetPosition();
+                VerticalPosition = -vertical_encoder.position(rotationUnits::deg) * vertical_r / 180*3.1415926535;
                 HorizonPosition =  horizon_encoder.position(rotationUnits::deg) * horizon_r/180*3.1415926535;
-
+                
+                printf("VerticalPosition : %lf HorizonPosition : %lf\n", VerticalPosition, HorizonPosition);
                 deltaHorizonPosition = HorizonPosition - LastHorizonPosition;
                 deltaVerticalPosition = VerticalPosition - LastVerticalPosition;
 
                 LastHorizonPosition = HorizonPosition;
                 LastVerticalPosition = VerticalPosition;
+                LeftBaseDistance = VerticalPosition;
+                RightBaseDistance = VerticalPosition;
 
+                // printf("left : %lf , right : %lf\n", LeftBaseDistance, RightBaseDistance);
                 globalPoint.angle = OMath.getRadians(imu.angle());
                 DeltaHeading = globalPoint.angle - prevGlobalPoint.angle;
                 prevGlobalPoint.angle = globalPoint.angle;
@@ -80,7 +86,7 @@ namespace tjulib{
                 localx = 0;
                 localy = 0;
 
-                if(DeltaHeading < 0.001 && DeltaHeading > -0.001){
+                if(DeltaHeading < 0.05 && DeltaHeading > -0.05){
                     localx = deltaHorizonPosition;
                     localy = deltaVerticalPosition;
                 }
@@ -99,7 +105,7 @@ namespace tjulib{
                 // 调试信息打印
                 printf("x : %lf , y : %lf  , heading : %lf imu : %lf\n",globalPoint.x  ,globalPoint.y  , globalPoint.angle, imu.angle());
                 // printf("GPS x : %lf cell , y : %lf cell , angle : %lf , rotation : %lf\n", GPS_.xPosition()/cell , GPS_.yPosition()/cell, GPS_.heading(),Math::getWrap360( imu.rotation()));
-                this_thread::sleep_for(5);
+                this_thread::sleep_for(10);
             }
 
         }
