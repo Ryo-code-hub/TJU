@@ -24,7 +24,6 @@ using namespace tjulib;
 #define RED_WITH_ALLIAN
 // 定义自动类型
 
-
 // #define LIDAR
 /**************************电机定义***********************************/
 // ordinary chassis define
@@ -69,10 +68,10 @@ bool is_red = false;
     stop_num               (int_type)
 */
 
-pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake*12/8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)
-    turn_pid(1.5, 0.01, 13, 15, 0.5,ft_minSpeed_with_stake, 3),         // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_stake
-    cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                              // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
-    cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                               // 其他时候的参数
+pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake * 12 / 8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)
+    turn_pid(1.5, 0.01, 13, 15, 0.5, ft_minSpeed_with_stake, 3),               // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_stake
+    cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                                     // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
+    cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                                      // 其他时候的参数
     straightline_pid(1, 0.00, 0.5, 0.5, 0.5, 0, 0),
     wheelmotor_pid(0.23, 0.01, 0.02, 50, 5, 0, 10),
     purepursuit_pid(1.5, 0.05, 0.15, 3, 1, 20, 15),
@@ -85,20 +84,20 @@ pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake*12/8.0, 1), // fw
 
 *************************************/
 Dif_Odom diff_odom(_leftMotors, _rightMotors, PI *r_motor * 2, r_motor, imu);
-Enc_Odom enc_odom(_leftMotors, _rightMotors, r_wheel_encoder, r_motor, hOffset, vOffset,imu, encoder_rotation);
+Enc_Odom enc_odom(_leftMotors, _rightMotors, r_wheel_encoder, r_motor, hOffset, vOffset, imu, encoder_rotation);
 
-Rota_Odom rota_odom(horizon_r,vertical_r, horizon_offset, vertical_offset, imu, vertical_encoder, horizon_encoder);
+Rota_Odom rota_odom(horizon_r, vertical_r, horizon_offset, vertical_offset, imu, vertical_encoder, horizon_encoder);
 // gps correction
 tjulib::GPS gps_(GPS_, gps_offset_x, gps_offset_y);
 // odom(of 45 degree) strategy
 // Odom odom(hOffset, vOffset, r_wheel_encoder, encoder_rotate_degree, encoderVertical, encoderHorizonal, imu);
 // diff-odom strategy ----- diff_odom default
-//Context *PosTrack = new Context(&diff_odom);
-//Context *PosTrack = new Context(&enc_odom);
+// Context *PosTrack = new Context(&diff_odom);
+// Context *PosTrack = new Context(&enc_odom);
 Context *PosTrack = new Context(&rota_odom);
 // vector for all position strategy
-//std::vector<Position *> _PositionStrategy = {&diff_odom};
-//std::vector<Position *> _PositionStrategy = {&enc_odom};
+// std::vector<Position *> _PositionStrategy = {&diff_odom};
+// std::vector<Position *> _PositionStrategy = {&enc_odom};
 std::vector<Position *> _PositionStrategy = {&rota_odom};
 /*************************************
 
@@ -196,34 +195,37 @@ int Lidar_receiveTask()
 
     double a = 11.2511586;
     double b = 10.0799011;
-    double new_x, new_y ;
+    double new_x, new_y;
     double x, y;
     while (1)
     {
         int nRead = vexGenericSerialReceive(Serialport, rxbuf, sizeof(rxbuf));
-        if (nRead != 0){
-        // printf("nRead: %d \n", nRead);
-        char tag0[10];
-        char tag1[10];
-        int ret = sscanf((const char*)rxbuf, "%s %lf %s %lf", tag0, &x, tag1, &y);
-        if (ret == 4 && nRead > 110){
-        // printf("nRead: %d \n", nRead);
-        // printf("origin:%s\n", rxbuf);
-        tjulib::Point p(x, y);
-        // transform_point(p);
-        
-        new_x = p.x + a * cos(imu.angle(deg)/180 * PI) / 2 - b * sin(imu.angle(deg)/180 * PI) / 2;
-        new_y = p.y - a * sin(imu.angle(deg)/180 * PI) / 2 - b * cos(imu.angle(deg)/180 * PI) / 2;
-        if (Lidar_detect_open == true){
-            PosTrack->setPosition({new_x, new_y, imu.angle(deg)});
-            printf("in\n");
+        if (nRead != 0)
+        {
+            // printf("nRead: %d \n", nRead);
+            char tag0[10];
+            char tag1[10];
+            int ret = sscanf((const char *)rxbuf, "%s %lf %s %lf", tag0, &x, tag1, &y);
+            if (ret == 4 && nRead > 110)
+            {
+                // printf("nRead: %d \n", nRead);
+                // printf("origin:%s\n", rxbuf);
+                tjulib::Point p(x, y);
+                // transform_point(p);
+
+                new_x = p.x + a * cos(imu.angle(deg) / 180 * PI) / 2 - b * sin(imu.angle(deg) / 180 * PI) / 2;
+                new_y = p.y - a * sin(imu.angle(deg) / 180 * PI) / 2 - b * cos(imu.angle(deg) / 180 * PI) / 2;
+                if (Lidar_detect_open == true)
+                {
+                    PosTrack->setPosition({new_x, new_y, imu.angle(deg)});
+                    printf("in\n");
+                }
+
+                printf("origin(%lf, %lf)\n", p.x, p.y);
+            }
         }
 
-        printf("origin(%lf, %lf)\n", p.x, p.y);
-        }
-    }
-
-        this_thread::sleep_for(100); //60
+        this_thread::sleep_for(100); // 60
     }
 
     return (0);
@@ -236,17 +238,16 @@ int Lidar_transmitTaks()
     // 改变波特率，默认为230k
     vexGenericSerialBaudrate(Serialport, 115200);
     vexGenericSerialFlush(Serialport);
-    while(1)
+    while (1)
     {
-        double angle=imu.angle(deg) / 180.0 * M_PI; 
-        double time=imu.timestamp()-start_time;
+        double angle = imu.angle(deg) / 180.0 * M_PI;
+        double time = imu.timestamp() - start_time;
         char msg[100] = "Imu";
-    
-        sprintf(msg,"Imu %.6lf %.6lf\t",angle, time);
+
+        sprintf(msg, "Imu %.6lf %.6lf\t", angle, time);
         int msglen = strlen(msg);
         int msgCount = vexGenericSerialTransmit(Serialport, (uint8_t *)msg, msglen);
-        this_thread::sleep_for(1); //100
-        
+        this_thread::sleep_for(1); // 100
     }
 }
 static bool detect_open = true;
@@ -270,16 +271,16 @@ int ring_detect()
             {
 
                 if (pre_color == CONDITION)
-                {        
+                {
                     ring_convey_spin = true;
-                    is_reverse = false;        
-                    wait(50,msec);
+                    is_reverse = false;
+                    wait(50, msec);
                     ring_convey_spin = false;
-                    wait(200,msec);
+                    wait(200, msec);
                     ring_convey_spin = true;
                     // is_reverse = true  ;
                     // ring_convey_spin = true;
-                    // wait(50, msec);  
+                    // wait(50, msec);
                     // is_reverse = false;
                     // ring_convey_spin = true;
                     // wait(50, msec);
@@ -288,7 +289,6 @@ int ring_detect()
                     // is_reverse = false;
                     // ring_convey_spin = true;
                 }
-
             }
         }
         task::sleep(0);
@@ -376,16 +376,16 @@ int receivedTask()
 int auto_pre()
 {
     Arm2getring();
-    wait(400,msec);
+    wait(400, msec);
     ring_convey_spin = true;
-    wait(300,msec);
+    wait(300, msec);
     ring_convey_spin = false;
-    lift_arm.spin(forward,100,pct);
-    wait(150,msec);
+    lift_arm.spin(forward, 100, pct);
+    wait(150, msec);
     lift_arm.stop(hold);
     ring_convey_spin = true;
     is_high_speed = false;
-    while(1)
+    while (1)
     {
         if (RING_OpticalSensor.isNearObject())
         {
@@ -394,15 +394,16 @@ int auto_pre()
     }
     is_high_speed = true;
     ring_convey_spin = false;
-    wait(800,msec);
-    //roller_group.spin(reverse,100,pct);
-    
-    //wait(400,msec);
+    wait(800, msec);
+    // roller_group.spin(reverse,100,pct);
+
+    // wait(400,msec);
     return 0;
 }
 
 // Lidar更新线程
-int Lidar_update(){
+int Lidar_update()
+{
     // int msgCount = 0;
     // 启动rx线程
     // pre_auton();
@@ -585,19 +586,20 @@ void pre_auton()
     // }
 
     printf("lidar flag: %d", lidar_flag);
-    if (lidar_flag){
+    if (lidar_flag)
+    {
         printf("in");
         timer my_clock;
         vexGenericSerialEnable(Serialport, 0);
         // 改变波特率，默认为230k
         vexGenericSerialBaudrate(Serialport, 115200);
-        start_time=my_clock.system();
+        start_time = my_clock.system();
         // start_time = imu.timestamp();
         printf("%d", start_time);
         char msg[1024];
-        sprintf(msg,"%.6lf\t",start_time);
+        sprintf(msg, "%.6lf\t", start_time);
         int msglen = strlen(msg);
-        for(int i=0;i<=2;i++)
+        for (int i = 0; i <= 2; i++)
         {
             int msgCount = vexGenericSerialTransmit(Serialport, (uint8_t *)msg, msglen);
             Brain.Screen.setCursor(3, 2);
@@ -620,18 +622,19 @@ void pre_auton()
 
     Lidar_detect_open = true;
 
-    if (lidar_flag){
+    if (lidar_flag)
+    {
 
         thread Lidar_update_(Lidar_update);
     }
-    lift_arm.stop(hold);   
-    lift_arm.resetPosition(); 
+    lift_arm.stop(hold);
+    lift_arm.resetPosition();
     // ArmRotationSensor.setPosition(0, deg);
     is_high_speed = true;
     // GPS更新线程
     printf("pre-auton finish\n");
     task::sleep(300);
-    
+
     // thread print_motor_state_(print_motor_state);
 }
 
@@ -644,7 +647,6 @@ void dragon_head()
 {
     gas_up.state(100, pct);
 }
-
 
 thread color_detect_(color_detect);
 thread ring_detect_(ring_detect);
@@ -701,7 +703,6 @@ void lift_arm_reset()
     ring_convey_spin = true;
 }
 
-
 void clear_corner_ring(double out_angle = 135)
 {
     ring_convey_spin = true;
@@ -722,8 +723,6 @@ void clear_corner_ring(double out_angle = 135)
     // FDrive.moveInches(20, 65, 1500, 1);
 }
 
-
-
 int half_in_convey()
 {
     timer mytime;
@@ -740,23 +739,20 @@ int half_in_convey()
         if (RING_OpticalSensor.isNearObject())
         {
             ring_convey_spin = false;
-            roller_group.spin(reverse,100,pct);
+            roller_group.spin(reverse, 100, pct);
             break;
         }
     }
     is_high_speed = true;
-    
 
     return 0;
 }
-
 
 // int Arm2degreeWrapper(void *arg){
 //     double angle = *static_cast<double*>(arg);
 //     delete static_cast<double*>(arg);
 //     return Arm2degree(angle);
 // }
-
 
 void autonomous()
 {
@@ -775,7 +771,7 @@ void autonomous()
     /***************************
      * RED_MINUS*
      ***************************/
-    
+
     stuck_open = false;
     // FDrive.turnToAngle(180, 70, 10000);
 
@@ -804,10 +800,11 @@ void autonomous()
     // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
 
     // 吃环清角
-    FDrive.turnToTarget({-48,48}, 70, 1500, 0, 1);
-    FDrive.MoveForRing({-48,48}, 60, 60, 2000, 300, 1, 0);
+    FDrive.moveInches(15, 100, 2000, 1);
+    FDrive.MoveForRing({-48, 48}, 60, 60, 2000, 300, 1, 0);
     FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
-    FDrive.moveInches(32, 100, 1000, 1);
+    FDrive.moveInches(30, 100, 1000, 1);
+
     clear_corner_ring();
     gas_headLift.set(true);
     // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
@@ -816,19 +813,19 @@ void autonomous()
     // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
     FDrive.turnToAngle(90, 70, 1000, 1);
     FDrive.RotMoveToTarget({-24, 60}, 60, 2000, 1, 0);
+
+    FDrive.MoveForRing({-5, 60}, 60, 60, 2000, 300, 1, 0);
     // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
     gas_headLift.set(false);
     wait(200, msec);
 
-
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
     // FDrive.turnToTarget({-70, 0}, 70, 1000, 0, 1);
-
 
     // FDrive.VRUN(-100, -100);
     // wait(100, msec);
 
-    printf("auto_time = %.2lf\n",mytime.time(sec));
+    printf("auto_time = %.2lf\n", mytime.time(sec));
 }
 
 /***************************
@@ -838,7 +835,6 @@ void autonomous()
  **************************/
 void skillautonoumous()
 {
-    
 }
 
 void testcontrol()
@@ -859,13 +855,13 @@ void testcontrol()
     //     FDrive.turnToAngle(315,70,1000);
     //             clear_corner_ring();
     // FDrive.turnToAngle(180, 70, 5000, 1);
-    FDrive.MoveForRing({-48,48}, 60, 60, 2000, 300, 1, 0);
+    FDrive.MoveForRing({-48, 48}, 60, 60, 2000, 300, 1, 0);
 
     // gas_pull.state(100, pct);
     // wait(1000, msec);
     // FDrive.clip_stake(AV,40,25,1500,0);
     // gas_pull.state(0, pct);
-    
+
     // FDrive.turnToTarget({48,0},70,1200,0,0);
     // print_pos();
 
@@ -891,7 +887,7 @@ void testcontrol()
 
 void usercontrol()
 {
-  
+
     Controller1.ButtonL1.pressed([]()
                                  { 
                                     lift_arm.spin(forward, 100, pct); 
@@ -909,32 +905,26 @@ void usercontrol()
                                       lift_arm.spin(forward, 0, pct);
                                       // lift_arm.stop(hold);
                                   });
-                                  
+
     Controller1.ButtonY.pressed([]()
-                                  {
+                                {
                                     stuck_open = false;
-                                     thread liftring(Arm2getring); 
-                                     });
+                                     thread liftring(Arm2getring); });
     Controller1.ButtonRight.pressed([]()
-                                  { 
-                                   // FDrive.hat_color_edge(AV,40,20,1500,AIred,0,0);
-                                    // lift_arm.spin(forward, 100, pct);
-                                    // wait(800, msec);
-                                    // lift_arm.spin(forward, 0, pct);
-                                    // lift_arm.spin(reverse, 100, pct);
-                                    // wait(800, msec);
-                                   });
-
-
-
-
-
+                                    {
+                                        // FDrive.hat_color_edge(AV,40,20,1500,AIred,0,0);
+                                        // lift_arm.spin(forward, 100, pct);
+                                        // wait(800, msec);
+                                        // lift_arm.spin(forward, 0, pct);
+                                        // lift_arm.spin(reverse, 100, pct);
+                                        // wait(800, msec);
+                                    });
 
     bool status_all_forward = false;
     bool status_all_reverse = false;
     bool status_hold = false;
     bool status_head = false;
-    bool status_lift =false;
+    bool status_lift = false;
     bool status_pull = false;
     bool status_up = false;
 
@@ -950,10 +940,13 @@ void usercontrol()
     {
         FDrive.ManualDrive_nonPID();
 
-        if(Controller1.ButtonB.pressing()){
-            if(buttonBpressed){
-                
-            }else{
+        if (Controller1.ButtonB.pressing())
+        {
+            if (buttonBpressed)
+            {
+            }
+            else
+            {
                 buttonBpressed = true;
                 if (!status_hold)
                 {
@@ -966,16 +959,20 @@ void usercontrol()
                 }
                 status_hold = !status_hold; // 切换状态
             }
-        }else{
+        }
+        else
+        {
             buttonBpressed = false;
         }
 
-
-        if(Controller1.ButtonA.pressing()){
-            if(buttonApressed){
-
-            }else{
-                buttonApressed=true;
+        if (Controller1.ButtonA.pressing())
+        {
+            if (buttonApressed)
+            {
+            }
+            else
+            {
+                buttonApressed = true;
                 if (!status_head)
                 {
                     gas_headLift.set(true);
@@ -986,15 +983,20 @@ void usercontrol()
                 }
                 status_head = !status_head; // 切换状态
             }
-        }else{
+        }
+        else
+        {
             buttonApressed = false;
         }
 
-        if(Controller1.ButtonR1.pressing()){
-            if(buttonR1pressed){
-
-            }else{
-                buttonR1pressed =true;
+        if (Controller1.ButtonR1.pressing())
+        {
+            if (buttonR1pressed)
+            {
+            }
+            else
+            {
+                buttonR1pressed = true;
                 status_all_reverse = false;
                 if (!status_all_forward)
                 {
@@ -1003,26 +1005,30 @@ void usercontrol()
                     reinforce_stop = false;
                     roller_group.spin(forward, 100, pct);
                     is_reverse = false;
-
                 }
                 else
                 {
                     manual = true;
                     reinforce_stop = true;
                     ring_convey_spin = false;
-                    roller_group.spin(forward,0,pct); // 停止电机旋转
-                    is_reverse  =false;
+                    roller_group.spin(forward, 0, pct); // 停止电机旋转
+                    is_reverse = false;
                 }
                 status_all_forward = !status_all_forward;
             }
-        }else{
+        }
+        else
+        {
             buttonR1pressed = false;
         }
 
-        if(Controller1.ButtonR2.pressing()){
-            if(buttonR2pressed){
-
-            }else{
+        if (Controller1.ButtonR2.pressing())
+        {
+            if (buttonR2pressed)
+            {
+            }
+            else
+            {
                 buttonR2pressed = true;
                 status_all_forward = false;
                 if (!status_all_reverse)
@@ -1043,17 +1049,22 @@ void usercontrol()
                     // convey_belt.spin(reverse,0,pct);
                     is_reverse = true;
                 }
-                status_all_reverse = !status_all_reverse; 
+                status_all_reverse = !status_all_reverse;
             }
-        }else{
-            buttonR2pressed =false;
+        }
+        else
+        {
+            buttonR2pressed = false;
         }
 
-        if(Controller1.ButtonDown.pressing()){
-            if(buttonDownpressed){
-
-            }else{
-                buttonDownpressed =true;
+        if (Controller1.ButtonDown.pressing())
+        {
+            if (buttonDownpressed)
+            {
+            }
+            else
+            {
+                buttonDownpressed = true;
                 if (!status_lift)
                 {
                     gas_clutch.set(true);
@@ -1064,15 +1075,20 @@ void usercontrol()
                 }
                 status_lift = !status_lift; // 切换状态
             }
-        }else{
-            buttonDownpressed =false;
+        }
+        else
+        {
+            buttonDownpressed = false;
         }
 
-        if(Controller1.ButtonUp.pressing()){
-            if(buttonUppressed){
-
-            }else{
-                buttonUppressed =true;
+        if (Controller1.ButtonUp.pressing())
+        {
+            if (buttonUppressed)
+            {
+            }
+            else
+            {
+                buttonUppressed = true;
                 if (!status_up)
                 {
                     gas_upTheCar.set(true);
@@ -1083,15 +1099,20 @@ void usercontrol()
                 }
                 status_up = !status_up; // 切换状态
             }
-        }else{
-            buttonUppressed =false;
+        }
+        else
+        {
+            buttonUppressed = false;
         }
 
-        if(Controller1.ButtonLeft.pressing()){
-            if(buttonLeftpressed){
-
-            }else{
-                buttonLeftpressed =true;
+        if (Controller1.ButtonLeft.pressing())
+        {
+            if (buttonLeftpressed)
+            {
+            }
+            else
+            {
+                buttonLeftpressed = true;
                 if (!status_pull)
                 {
                     gas_pull.state(100, pct);
@@ -1102,10 +1123,12 @@ void usercontrol()
                 }
                 status_pull = !status_pull; // 切换状态
             }
-        }else{
-            buttonLeftpressed =false;
         }
-        
+        else
+        {
+            buttonLeftpressed = false;
+        }
+
         if (Controller1.ButtonX.pressing())
         {
             autonomous();
