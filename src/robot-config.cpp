@@ -49,7 +49,7 @@ const double re_pos_dis = 5.565;
 
 const double vertical_r = 2/2;
 const double horizon_r = 2/2; 
-const double horizon_offset = 1.75; // 水平编码器偏置
+const double horizon_offset = 1.5; // 水平编码器偏置
 const double vertical_offset = -3.5; // 垂直编码器偏置
 /*************************************
 
@@ -144,10 +144,10 @@ digital_out gas_clutch = digital_out(Brain.ThreeWirePort.C);//down   夹子
 digital_out gas_upTheCar = digital_out(Brain.ThreeWirePort.B);//down   抬车
 
 // 距离传感器
-distance RING_DistanceSensor = distance(PORT22);
+distance RING_DistanceSensor = distance(PORT16);
 distance DistanceSensor = distance(PORT22);
 // 光学传感器
-optical RING_OpticalSensor = optical(PORT22);
+optical RING_OpticalSensor = optical(PORT20);
 // gps
 gps GPS_ = gps(PORT22, 0, 0, inches, 0);
 

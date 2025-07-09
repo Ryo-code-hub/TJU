@@ -490,9 +490,9 @@ double init_angle = 270;
 // RED_BONUS_AWP
 #endif
 #ifdef RED_WITH_ALLIAN
-double init_pos_x = -50.44;
-double init_pos_y = 20.89;
-double init_angle = 249; // 270
+double init_pos_x = -50;
+double init_pos_y = 21;
+double init_angle = 250; // 270
 #endif
 
 void pre_auton()
@@ -700,9 +700,9 @@ void clear_corner_ring(double out_angle = 135)
     for (int i = 0; i < 5; i++)
     {
         // gas_head.state(100, pct);
-        FDrive.moveInches(14, 50, 1000, 1);
+        FDrive.moveInches(12, 50, 1000, 1);
         // gas_head.state(0, pct);
-        FDrive.moveInches(8, 30, 1000, 0);
+        FDrive.moveInches(6.5, 30, 1000, 0);
     }
 
     FDrive.turnToAngle(out_angle, 65, 1500, 1);
@@ -776,9 +776,9 @@ void autonomous()
     // 0.7s 抢桩
 
     FDrive.VRUN(-100, -100);
-    wait(650, msec);
+    wait(670, msec);
     gas_pull.state(100, pct);
-    wait(50, msec);
+    wait(60, msec);
     FDrive.setStop(brake);
     FDrive.moveInches(24, 100, 1500, 1);
     printf("moveInches finish\n");
@@ -786,17 +786,17 @@ void autonomous()
     // 起钩夹桩
     gas_pull.state(0, pct);
     wait(200, msec);
-    FDrive.moveInches(25, 70, 1000, 0);
+    FDrive.moveInches(30, 50, 2000, 0);
     wait(100, msec);
     gas_tail.set(true);
     wait(200, msec);
     // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
 
     // 吃环清角
-    FDrive.turnToTarget({-48,48}, 70, 1000, 0, 1);
-    FDrive.MoveForRing({-48,48}, 60, 60, 1500, 300, 1, 0);
-    FDrive.turnToTarget({-72, 72}, 70, 1000, 0, 1);
-    FDrive.moveInches(20, 100, 1000, 1);
+    FDrive.turnToTarget({-48,48}, 70, 1500, 0, 1);
+    FDrive.MoveForRing({-48,48}, 60, 60, 2000, 300, 1, 0);
+    FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
+    FDrive.moveInches(32, 100, 1000, 1);
     clear_corner_ring();
     gas_headLift.set(true);
     // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
@@ -838,16 +838,17 @@ void testcontrol()
     // lift_arm.spin(forward, 0, pct);
     // lift_arm.spin(reverse, 100, pct);
     // wait(800, msec);
-    ring_convey_spin = true;
-    gas_head.state(0,pct);
-    roller_group.spin(forward,100,pct);
-    gas_hold.state(100,pct);
-    wait(500,msec);
-     //FDrive.pixel_trun_move_color(AV,50,25,1500,AIred,1,0);
-    //  return;
-        FDrive.turnToAngle(315,70,1000);
-                clear_corner_ring();
-
+    // ring_convey_spin = true;
+    // gas_head.state(0,pct);
+    // roller_group.spin(forward,100,pct);
+    // gas_hold.state(100,pct);
+    // wait(500,msec);
+    //  //FDrive.pixel_trun_move_color(AV,50,25,1500,AIred,1,0);
+    // //  return;
+    //     FDrive.turnToAngle(315,70,1000);
+    //             clear_corner_ring();
+    // FDrive.turnToAngle(180, 70, 5000, 1);
+    FDrive.MoveForRing({-48,48}, 60, 60, 2000, 300, 1, 0);
 
     // gas_pull.state(100, pct);
     // wait(1000, msec);
