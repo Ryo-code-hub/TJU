@@ -734,12 +734,12 @@ void clear_corner_ring(double out_angle = 135)
     for (int i = 0; i < 5; i++)
     {
         // gas_head.state(100, pct);
-        FDrive.moveInches(12, 50, 1000, 1);
+        FDrive.moveInches(12, 70, 1000, 1);
         // gas_head.state(0, pct);
-        FDrive.moveInches(6.75, 30, 1000, 0);
+        FDrive.moveInches(7.5, 30, 1000, 0);
     }
 
-    FDrive.turnToAngle(out_angle, 65, 1500, 1);
+    //FDrive.turnToAngle(out_angle, 65, 1500, 1);
     // FDrive.moveInches(20, 100, 1000, 0);
     // gas_hold.state(0, pct);
     // FDrive.moveInches(20, 65, 1500, 1);
@@ -822,22 +822,31 @@ void autonomous()
     // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
 
     // 吃环清角
-    FDrive.moveInches(11.5, 100, 2000, 1);
+    FDrive.moveInches(13, 100, 2000, 1);
     FDrive.MoveForRing({-48, 48}, 60, 60, 2000, 300, 1, 0);
+    // FDrive.moveInches(10, 100, 500, 1);
+    // FDrive.moveInches(10, 100, 500, 0);
+    task::sleep(500);
     FDrive.turnToAngle(270, 70, 1000, 1);
     FDrive.moveInches(16, 100, 1000, 1);
     FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
     FDrive.moveInches(20, 100, 1000, 1);
 
+    roller_group.spin(forward, 100, pct);
     clear_corner_ring();
     gas_headLift.set(true);
-    roller_group.spin(forward, 100, pct);
-    // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
-    FDrive.turnToAngle(135, 70, 1000, 1);
-    FDrive.moveInches(12, 100, 1000, 1);
-    // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
-    FDrive.turnToAngle(90, 70, 1000, 1);
-    FDrive.RotMoveToTarget({-30, 65}, 60, 2000, 1, 0);
+
+    FDrive.moveInches(20, 100, 1000, 0);
+    FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
+    FDrive.MoveForRing({-24, 48}, 60, 60, 1000, 300, 1, 0);
+
+
+    // // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
+    // FDrive.turnToAngle(135, 70, 1000, 1);
+    // FDrive.moveInches(12, 100, 1000, 1);
+    // // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
+    // FDrive.turnToAngle(90, 70, 1000, 1);
+    // FDrive.RotMoveToTarget({-30, 65}, 60, 2000, 1, 0);
 
     // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
     gas_headLift.set(false);
