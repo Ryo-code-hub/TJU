@@ -162,13 +162,13 @@ int color_detect()
         {
             double hue_value = RING_OpticalSensor.hue();
             // printf("color hue_value: %lf\n", hue_value);
-            if (hue_value < 90 || hue_value > 290)
+            if (hue_value < 60 || hue_value > 320)
             {
                 pre_color = RED_COLOR;
                 printf("red\n");
                 printf("hue_value: %lf\n", hue_value);
             }
-            else if (hue_value > 100 && hue_value < 290)
+            else if (hue_value > 160 && hue_value < 270)
             {
                 pre_color = BLUE_COLOR;
                 printf("blue\n");
@@ -267,16 +267,21 @@ int ring_detect()
         if (RING_DistanceSensor.isObjectDetected())
         {
             double dist = RING_DistanceSensor.objectDistance(mm);
-            if (dist < 30 && detect_open)
+            if (dist < 40 && detect_open)
             {
 
                 if (pre_color == CONDITION)
                 {
                     ring_convey_spin = true;
                     is_reverse = false;
-                    wait(50, msec);
+                    wait(140, msec);
+                    is_reverse = true;
+                    wait(110, msec);
+                    is_reverse = false;
+                    wait(110, msec);
+
                     ring_convey_spin = false;
-                    wait(200, msec);
+                    wait(300, msec);
                     ring_convey_spin = true;
                     // is_reverse = true  ;
                     // ring_convey_spin = true;
@@ -714,7 +719,7 @@ void clear_corner_ring(double out_angle = 135)
         // gas_head.state(100, pct);
         FDrive.moveInches(12, 50, 1000, 1);
         // gas_head.state(0, pct);
-        FDrive.moveInches(6.5, 30, 1000, 0);
+        FDrive.moveInches(6.75, 30, 1000, 0);
     }
 
     FDrive.turnToAngle(out_angle, 65, 1500, 1);
@@ -817,6 +822,7 @@ void autonomous()
     FDrive.MoveForRing({-5, 60}, 60, 60, 2000, 300, 1, 0);
     // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
     gas_headLift.set(false);
+    FDrive.turnToTarget({72, -72}, 70, 1000, 0, 1);
     wait(200, msec);
 
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
