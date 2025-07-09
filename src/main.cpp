@@ -152,6 +152,22 @@ enum COLORSET
 
 COLORSET pre_color = NONE;
 
+static bool roller_stuck_open = true; // 滚筒卡住开关
+
+int roller_stuck()
+{
+    while (true)
+    {
+        if (rollerMotorA.voltage() > 5 && rollerMotorA.velocity(pct) < 10 && roller_stuck_open)
+        {
+            rollerMotorA.spin(reverse, 100, pct);
+            wait(200, msec); // 等待200ms
+            rollerMotorA.spin(forward, 100, pct);
+        }
+    }
+    return 0;
+}
+
 int color_detect()
 {
     RING_OpticalSensor.setLightPower(100);
@@ -653,6 +669,7 @@ void dragon_head()
     gas_up.state(100, pct);
 }
 
+thread roller_stuck_(roller_stuck);
 thread color_detect_(color_detect);
 thread ring_detect_(ring_detect);
 thread convey_convey_controller_(convey_convey_controller);
@@ -805,21 +822,23 @@ void autonomous()
     // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
 
     // 吃环清角
-    FDrive.moveInches(15, 100, 2000, 1);
+    FDrive.moveInches(11.5, 100, 2000, 1);
     FDrive.MoveForRing({-48, 48}, 60, 60, 2000, 300, 1, 0);
+    FDrive.turnToAngle(270, 70, 1000, 1);
+    FDrive.moveInches(16, 100, 1000, 1);
     FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
-    FDrive.moveInches(30, 100, 1000, 1);
+    FDrive.moveInches(20, 100, 1000, 1);
 
     clear_corner_ring();
     gas_headLift.set(true);
+    roller_group.spin(forward, 100, pct);
     // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
     FDrive.turnToAngle(135, 70, 1000, 1);
     FDrive.moveInches(12, 100, 1000, 1);
     // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
     FDrive.turnToAngle(90, 70, 1000, 1);
-    FDrive.RotMoveToTarget({-24, 60}, 60, 2000, 1, 0);
+    FDrive.RotMoveToTarget({-30, 65}, 60, 2000, 1, 0);
 
-    FDrive.MoveForRing({-5, 60}, 60, 60, 2000, 300, 1, 0);
     // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
     gas_headLift.set(false);
     FDrive.turnToTarget({72, -72}, 70, 1000, 0, 1);
