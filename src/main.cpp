@@ -266,16 +266,27 @@ int ring_detect()
         if (RING_DistanceSensor.isObjectDetected())
         {
             double dist = RING_DistanceSensor.objectDistance(mm);
-            if (dist < 40 && detect_open)
+            if (dist < 30 && detect_open)
             {
 
                 if (pre_color == CONDITION)
-                {                    
-                    wait(25,msec);
-                    ring_convey_spin = false;
-                    wait(300, msec);
-                    is_reverse = false;
+                {        
                     ring_convey_spin = true;
+                    is_reverse = false;        
+                    wait(50,msec);
+                    ring_convey_spin = false;
+                    wait(200,msec);
+                    ring_convey_spin = true;
+                    // is_reverse = true  ;
+                    // ring_convey_spin = true;
+                    // wait(50, msec);  
+                    // is_reverse = false;
+                    // ring_convey_spin = true;
+                    // wait(50, msec);
+                    // ring_convey_spin = false;
+                    // wait(200, msec);
+                    // is_reverse = false;
+                    // ring_convey_spin = true;
                 }
 
             }
