@@ -189,6 +189,7 @@ namespace tjulib
                     target_angle -= 360;
                 }
             }
+            printf("target_angle: %lf \n", target_angle);
             turnToAngle(target_angle, maxSpeed, maxtime_ms, fwd);
         }
 

@@ -90,7 +90,7 @@ namespace tjulib
             roller_group.spin(forward, 100, pct);
             ring_convey_spin = true;
             is_reverse = false;
-            moveInches(8,100,400,1);
+            moveInches(8,70,400,1);
             //simpleMove(40, 0.4);
 
         }

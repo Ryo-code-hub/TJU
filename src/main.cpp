@@ -20,8 +20,15 @@ using namespace tjulib;
 // 如果用里程计就def，否则注释，用雷达
 #define ODOM
 
+enum mode {
+    skill,
+    red_without_allian,
+    red_first_allian
+};
+
 // 如果要开启远程调试就def，否则就注释
-#define RED_WITH_ALLIAN
+// #define RED_WITHOUT_ALLIAN
+# define RED_FIRST_ALLIAN
 // 定义自动类型
 
 // #define LIDAR
@@ -44,7 +51,10 @@ static timer global_time;
 // 竞赛模板类
 competition Competition;
 
-#ifdef RED_WITH_ALLIAN
+#ifdef RED_WITHOUT_ALLIAN
+#define RED
+#endif
+#ifdef RED_FIRST_ALLIAN
 #define RED
 #endif
 
@@ -522,10 +532,16 @@ double init_angle = 270;
 // 初始位置，单位为inches
 // RED_BONUS_AWP
 #endif
-#ifdef RED_WITH_ALLIAN
+#ifdef RED_WITHOUT_ALLIAN
 double init_pos_x = -50;
 double init_pos_y = 21;
 double init_angle = 250; // 270
+#endif
+
+#ifdef RED_FIRST_ALLIAN
+double init_pos_x = -57.78;
+double init_pos_y = 13.81;
+double init_angle = 213.22; // 270
 #endif
 
 void pre_auton()
@@ -783,11 +799,11 @@ void autonomous()
     /******************************************* */
     int mode;
 
-#ifdef AUTO_RED_MINUS
-    mode = RED_MINUS;
+#ifdef RED_WITHOUT_ALLIAN
+    mode = red_without_allian;
 #endif
-#ifdef AUTO_BLUE_MINUS
-    mode = BLUE_MINUS;
+#ifdef RED_FIRST_ALLIAN
+    mode = red_first_allian;
 #endif
 
     /***************************
@@ -804,54 +820,108 @@ void autonomous()
 
     // 0.7s 抢桩
 
-    FDrive.VRUN(-100, -100);
-    wait(640, msec);
-    gas_pull.state(100, pct);
-    wait(40, msec);
-    FDrive.setStop(brake);
-    wait(100, msec);
-    FDrive.moveInches(24, 100, 1500, 1);
-    printf("moveInches finish\n");
+    if (mode == red_without_allian){
+        FDrive.VRUN(-100, -100);
+        wait(640, msec);
+        gas_pull.state(100, pct);
+        wait(40, msec);
+        FDrive.setStop(brake);
+        wait(100, msec);
+        FDrive.moveInches(24, 100, 1500, 1);
+        printf("moveInches finish\n");
 
-    // 起钩夹桩
-    gas_pull.state(0, pct);
-    wait(200, msec);
-    FDrive.moveInches(30, 50, 2000, 0);
-    wait(100, msec);
-    gas_tail.set(true);
-    wait(200, msec);
-    // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
+        // 起钩夹桩
+        gas_pull.state(0, pct);
+        wait(200, msec);
+        FDrive.moveInches(30, 50, 2000, 0);
+        wait(100, msec);
+        gas_tail.set(true);
+        wait(200, msec);
+        // FDrive.BmrMoveToPose(PosTrack, {-60, 12, 225}, 60, 2000, 0.9, 5);
 
-    // 吃环清角
-    FDrive.moveInches(13, 100, 2000, 1);
-    FDrive.MoveForRing({-48 - 2, 48 + 2}, 60, 80, 2000, 300, 1, 0);
-    // FDrive.moveInches(10, 100, 500, 1);
-    // FDrive.moveInches(10, 100, 500, 0);
-    task::sleep(300);
-    FDrive.turnToAngle(270, 70, 1000, 1);
-    FDrive.moveInches(13, 100, 1000, 1);
-    FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
-    FDrive.moveInches(20, 100, 1000, 1);
+        // 吃环清角
+        FDrive.moveInches(13, 100, 2000, 1);
+        FDrive.MoveForRing({-48 - 2, 48 + 2}, 60, 80, 2000, 300, 1, 0);
+        // FDrive.moveInches(10, 100, 500, 1);
+        // FDrive.moveInches(10, 100, 500, 0);
+        task::sleep(300);
+        FDrive.turnToAngle(270, 70, 1000, 1);
+        FDrive.moveInches(13, 100, 1000, 1);
+        FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
+        FDrive.moveInches(20, 100, 1000, 1);
 
-    roller_group.spin(forward, 100, pct);
-    clear_corner_ring();
-    gas_headLift.set(true);
+        roller_group.spin(forward, 100, pct);
+        clear_corner_ring();
+        gas_headLift.set(true);
 
-    FDrive.moveInches(20, 100, 1000, 0);
-    FDrive.RotMoveToTarget({-27, 55}, 60, 2000, 1, 0);
-    FDrive.MoveForRing({-27, 55}, 60, 60, 1000, 300, 1, 0);
+        FDrive.moveInches(20, 100, 1000, 0);
+        FDrive.RotMoveToTarget({-27, 55}, 60, 2000, 1, 0);
+        FDrive.MoveForRing({-27, 55}, 60, 60, 1000, 300, 1, 0);
 
-    // // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
-    // FDrive.turnToAngle(135, 70, 1000, 1);
-    // FDrive.moveInches(12, 100, 1000, 1);
-    // // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
-    // FDrive.turnToAngle(90, 70, 1000, 1);
-    // FDrive.RotMoveToTarget({-30, 65}, 60, 2000, 1, 0);
+        // // FDrive.RotMoveToTarget({-24, 48}, 60, 2000, 1, 0);
+        // FDrive.turnToAngle(135, 70, 1000, 1);
+        // FDrive.moveInches(12, 100, 1000, 1);
+        // // FDrive.turnToTarget({-24, 48}, 60, 2000, 0, 1);
+        // FDrive.turnToAngle(90, 70, 1000, 1);
+        // FDrive.RotMoveToTarget({-30, 65}, 60, 2000, 1, 0);
 
-    // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
-    gas_headLift.set(false);
-    FDrive.turnToTarget({72, -72}, 70, 1000, 0, 1);
-    wait(200, msec);
+        // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
+        gas_headLift.set(false);
+        FDrive.turnToTarget({72, -72}, 70, 1000, 0, 1);
+        wait(200, msec);
+    }
+
+    if (mode == red_first_allian){
+
+        // 初始联队边桩
+        lift_arm.spin(forward, 90, pct);
+        wait(600, msec);
+        lift_arm.stop(coast);
+        // FDrive.moveInches(12, 70, 1500, 0);
+        // lift_arm.spin(reverse, 70, pct);
+        // wait(100, msec);
+        lift_arm.spin(reverse, 100, pct);
+        wait(500, msec);
+        lift_arm.stop(coast);
+
+        // 后退夹桩
+        FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 0, 0);
+
+        FDrive.turnToTarget({-48, 0}, 70, 3000, 0, 0);
+        FDrive.moveInches(36, 100, 1500, 0);
+        lift_arm.resetPosition();
+        
+        gas_tail.set(true);
+        wait(500, msec);
+
+        // 回头吃联队桩下红环
+        FDrive.turnToTarget({-60, 0}, 70, 1000, 1, 1);
+        roller_group.spin(forward, 100, pct);
+        // gas_headLift.set(true);
+        ring_convey_spin = true;
+        is_reverse = false;
+        FDrive.moveInches(12, 60, 1500, 1);
+
+        // 吃环（-24， 48）
+        gas_headLift.set(true);
+        FDrive.MoveForRing({-24, 48}, 1000, 70, 3000, 10, 1, 0);
+        gas_headLift.set(false);
+        wait(500, msec);
+        FDrive.moveInches(10, 70, 1500, 0);
+        FDrive.moveInches(5, 100, 1500, 1);
+
+        // 吃环（-48， 48）
+        FDrive.turnToTarget({-48, 48}, 70, 1000, 0, 1);
+        // FDrive.moveInches(12, 70, 1500, 1);
+        FDrive.RotMoveToTarget({-48, 48}, 60, 2000, 1, 0);
+
+        // 清角
+        FDrive.turnToAngle(270, 70, 1000, 1);
+        FDrive.moveInches(13, 100, 1000, 1);
+        FDrive.turnToTarget({-100, 100}, 70, 1500, 0, 1);
+        FDrive.moveInches(20, 100, 1000, 1);
+        clear_corner_ring();
+    }
 
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
     // FDrive.turnToTarget({-70, 0}, 70, 1000, 0, 1);
