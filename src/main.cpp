@@ -23,12 +23,14 @@ using namespace tjulib;
 enum mode {
     skill,
     red_without_allian,
-    red_first_allian
+    red_first_allian,
+    red_first_middle
 };
 
 // 如果要开启远程调试就def，否则就注释
 // #define RED_WITHOUT_ALLIAN
 # define RED_FIRST_ALLIAN
+// # define RED_FIRST_MIDDLE
 // 定义自动类型
 
 // #define LIDAR
@@ -55,6 +57,9 @@ competition Competition;
 #define RED
 #endif
 #ifdef RED_FIRST_ALLIAN
+#define RED
+#endif
+#ifdef RED_FIRST_MIDDLE
 #define RED
 #endif
 
@@ -191,14 +196,14 @@ int color_detect()
             if (hue_value < 60 || hue_value > 320)
             {
                 pre_color = RED_COLOR;
-                printf("red\n");
-                printf("hue_value: %lf\n", hue_value);
+                // printf("red\n");
+                // printf("hue_value: %lf\n", hue_value);
             }
             else if (hue_value > 160 && hue_value < 270)
             {
                 pre_color = BLUE_COLOR;
-                printf("blue\n");
-                printf("hue_value: %lf\n", hue_value);
+                // printf("blue\n");
+                // printf("hue_value: %lf\n", hue_value);
             }
         }
         task::sleep(0);
@@ -298,27 +303,24 @@ int ring_detect()
 
                 if (pre_color == CONDITION)
                 {
-                    ring_convey_spin = true;
-                    is_reverse = false;
-                    wait(140, msec);
-                    is_reverse = true;
-                    wait(110, msec);
-                    is_reverse = false;
-                    wait(110, msec);
+                    // ring_convey_spin = true;
+                    // is_reverse = false;
+                    // wait(140, msec);
+                    // is_reverse = true;
+                    // wait(110, msec);
+                    // is_reverse = false;
+                    // wait(110, msec);
 
-                    ring_convey_spin = false;
-                    wait(300, msec);
-                    ring_convey_spin = true;
-                    // is_reverse = true  ;
-                    // ring_convey_spin = true;
-                    // wait(50, msec);
-                    // is_reverse = false;
-                    // ring_convey_spin = true;
-                    // wait(50, msec);
                     // ring_convey_spin = false;
-                    // wait(200, msec);
-                    // is_reverse = false;
+                    // wait(300, msec);
                     // ring_convey_spin = true;
+
+                    ring_convey_spin = true;
+                    wait(190, msec);
+                    ring_convey_spin = false;
+                    convey_belt.stop(brake);
+                    wait(350, msec);
+                    ring_convey_spin = true;
                 }
             }
         }
@@ -335,7 +337,7 @@ int convey_convey_controller()
     int speed = 100;
     while (1)
     {
-        speed = is_high_speed ? 100 : 50;
+        speed = is_high_speed ? 100 : 100;
         if (convey_beltMotorA.voltage() > 5 && convey_beltMotorA.velocity(pct) < 10 && stuck_open)
         {
             double init_pos = convey_belt.position(deg);
@@ -352,8 +354,9 @@ int convey_convey_controller()
             }
             else
             {
-                vexMotorVoltageSet(convey_beltMotorA.index(), speed * 12700.0 / 100.0);
-                vexMotorVoltageSet(convey_beltMotorB.index(), speed * 12700.0 / 100.0);
+                // vexMotorVoltageSet(convey_beltMotorA.index(), speed * 12700.0 / 100.0);
+                // vexMotorVoltageSet(convey_beltMotorB.index(), speed * 12700.0 / 100.0);
+                convey_belt.spin(forward, speed * 2, rpm);
             }
         }
         else
@@ -539,6 +542,12 @@ double init_angle = 250; // 270
 #endif
 
 #ifdef RED_FIRST_ALLIAN
+double init_pos_x = -57.78;
+double init_pos_y = 13.81;
+double init_angle = 213.22; // 270
+#endif
+
+#ifdef RED_FIRST_MIDDLE
 double init_pos_x = -57.78;
 double init_pos_y = 13.81;
 double init_angle = 213.22; // 270
@@ -752,7 +761,7 @@ void clear_corner_ring(double out_angle = 135)
         // gas_head.state(100, pct);
         FDrive.moveInches(10, 60, 1000, 1);
         // gas_head.state(0, pct);
-        FDrive.moveInches(7.5, 50, 1000, 0);
+        FDrive.moveInches(7.5, 45, 1000, 0);
     }
 
     // FDrive.turnToAngle(out_angle, 65, 1500, 1);
@@ -805,7 +814,9 @@ void autonomous()
 #ifdef RED_FIRST_ALLIAN
     mode = red_first_allian;
 #endif
-
+#ifdef RED_FIRST_MIDDLE
+    mode = red_first_middle;
+#endif
     /***************************
      * RED_MINUS*
      ***************************/
@@ -822,9 +833,9 @@ void autonomous()
 
     if (mode == red_without_allian){
         FDrive.VRUN(-100, -100);
-        wait(640, msec);
+        wait(650, msec);
         gas_pull.state(100, pct);
-        wait(40, msec);
+        wait(50, msec);
         FDrive.setStop(brake);
         wait(100, msec);
         FDrive.moveInches(24, 100, 1500, 1);
@@ -850,9 +861,9 @@ void autonomous()
         FDrive.turnToTarget({-72, 72}, 70, 1500, 0, 1);
         FDrive.moveInches(20, 100, 1000, 1);
 
-        roller_group.spin(forward, 100, pct);
+        roller_group.spin(forward, 200, rpm);
         clear_corner_ring();
-        gas_headLift.set(true);
+        // gas_headLift.set(true);
 
         FDrive.moveInches(20, 100, 1000, 0);
         FDrive.RotMoveToTarget({-27, 55}, 60, 2000, 1, 0);
@@ -867,8 +878,12 @@ void autonomous()
 
         // FDrive.MoveForRing({-24, 48}, 60, 60, 1500, 300, 1, 0);
         gas_headLift.set(false);
-        FDrive.turnToTarget({72, -72}, 70, 1000, 0, 1);
+        FDrive.turnToTarget({-24, 48}, 70, 1000, 0, 1);
+        ring_convey_spin = true;
+        is_reverse = true;
         wait(200, msec);
+        is_reverse = false;
+        FDrive.moveInches(10, 70, 1500, 1);
     }
 
     if (mode == red_first_allian){
@@ -923,6 +938,9 @@ void autonomous()
         clear_corner_ring();
     }
 
+    if (mode == red_first_middle){
+
+    }
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
     // FDrive.turnToTarget({-70, 0}, 70, 1000, 0, 1);
 
