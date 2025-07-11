@@ -4,12 +4,12 @@
 		"json": 2
 	},
 	"project": {
-		"name": "TJU2b_red_left",
+		"name": "TJU2b_blue_allian",
 		"description": "",
 		"creationDate": "Mon, 16 Dec 2024 17:03:01 GMT",
 		"platform": "V5",
 		"language": "cpp",
-		"slot": 8,
+		"slot": 6,
 		"sdkVersion": "V5_20240802_15_00_00",
 		"cpp": {
 			"includePath": [],

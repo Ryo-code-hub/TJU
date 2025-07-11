@@ -24,13 +24,13 @@ enum mode {
     skill,
     red_without_allian,
     red_first_allian,
-    red_first_middle
+    blue_first_allian
 };
 
 // 如果要开启远程调试就def，否则就注释
 // #define RED_WITHOUT_ALLIAN
-# define RED_FIRST_ALLIAN
-// # define RED_FIRST_MIDDLE
+// # define RED_FIRST_ALLIAN
+# define BLUE_FIRST_ALLIAN
 // 定义自动类型
 
 // #define LIDAR
@@ -59,9 +59,7 @@ competition Competition;
 #ifdef RED_FIRST_ALLIAN
 #define RED
 #endif
-#ifdef RED_FIRST_MIDDLE
-#define RED
-#endif
+
 
 // 红方标志
 #ifdef RED
@@ -547,10 +545,10 @@ double init_pos_y = 13.81;
 double init_angle = 213.22; // 270
 #endif
 
-#ifdef RED_FIRST_MIDDLE
-double init_pos_x = -57.78;
-double init_pos_y = 13.81;
-double init_angle = 213.22; // 270
+#ifdef BLUE_FIRST_ALLIAN
+double init_pos_x = 60;
+double init_pos_y = 14.6;
+double init_angle = 142.73; // 270
 #endif
 
 void pre_auton()
@@ -814,8 +812,8 @@ void autonomous()
 #ifdef RED_FIRST_ALLIAN
     mode = red_first_allian;
 #endif
-#ifdef RED_FIRST_MIDDLE
-    mode = red_first_middle;
+#ifdef BLUE_FIRST_ALLIAN
+    mode = blue_first_allian;
 #endif
     /***************************
      * RED_MINUS*
@@ -938,8 +936,36 @@ void autonomous()
         clear_corner_ring();
     }
 
-    if (mode == red_first_middle){
+    if (mode == blue_first_allian){
+        // 初始联队边桩
+        lift_arm.spin(forward, 80, pct);
+        wait(800, msec);
+        lift_arm.stop(coast);
+        lift_arm.spin(reverse, 100, pct);
+        wait(500, msec);
+        lift_arm.stop(coast);
 
+        // 后退旋转夹桩
+        FDrive.moveInches(20, 100, 1000,0);
+        FDrive.turnToTarget({54, 0}, 70, 1500, 1, 0);
+        FDrive.moveInches(30, 70, 1500, 0);
+        gas_tail.set(true);
+        wait(200, msec);
+        
+        // 舔环
+        ring_convey_spin = true;
+        roller_group.spin(forward, 200, rpm);
+        FDrive.turnToTarget({54, 0}, 70, 1500, 1, 1);
+        FDrive.moveInches(12, 70, 1500, 1);
+        wait(400, msec);
+        
+        // 外走取环 
+        gas_headLift.set(true);
+        // FDrive.MoveForRing({24, 48}, 100, 70, 2500, 10, 1, 0);
+        FDrive.RotMoveToTarget({36, 36}, 70, 2000, 1, 0);
+        FDrive.moveInches(15, 70, 1500, 1);
+        gas_headLift.set(false);
+        FDrive.moveInches(5, 70, 1000, 0);
     }
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
     // FDrive.turnToTarget({-70, 0}, 70, 1000, 0, 1);
