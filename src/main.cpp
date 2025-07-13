@@ -757,7 +757,7 @@ void clear_corner_ring(double out_angle = 135)
     for (int i = 0; i < 5; i++)
     {
         // gas_head.state(100, pct);
-        FDrive.moveInches(10, 60, 1000, 1);
+        FDrive.moveInches(10, 80, 1000, 1);
         // gas_head.state(0, pct);
         FDrive.moveInches(7.5, 45, 1000, 0);
     }
@@ -947,7 +947,8 @@ void autonomous()
 
         // 后退旋转夹桩
         FDrive.moveInches(20, 100, 1000,0);
-        FDrive.turnToTarget({54, 0}, 70, 1500, 1, 0);
+        // FDrive.turnToTarget({54, 0}, 70, 1500, 1, 0);
+        FDrive.turnToAngle(0, 80, 1000, 1);
         FDrive.moveInches(30, 70, 1500, 0);
         gas_tail.set(true);
         wait(200, msec);
@@ -957,15 +958,32 @@ void autonomous()
         roller_group.spin(forward, 200, rpm);
         FDrive.turnToTarget({54, 0}, 70, 1500, 1, 1);
         FDrive.moveInches(12, 70, 1500, 1);
-        wait(400, msec);
+        wait(1000, msec);
         
         // 外走取环 
         gas_headLift.set(true);
         // FDrive.MoveForRing({24, 48}, 100, 70, 2500, 10, 1, 0);
         FDrive.RotMoveToTarget({36, 36}, 70, 2000, 1, 0);
-        FDrive.moveInches(15, 70, 1500, 1);
+        FDrive.moveInches(14, 60, 1500, 1);
+        wait(200, msec);
         gas_headLift.set(false);
-        FDrive.moveInches(5, 70, 1000, 0);
+        // FDrive.moveInches(5, 80, 1000, 0);
+
+        // 回头吃环
+        wait(1200, msec);
+        FDrive.turnToTarget({48, 48}, 60, 1500, 0, 1);
+        // FDrive.RotMoveToTarget({48, 48}, 70, 2000, 1, 0);
+        // FDrive.MoveForRing({48, 48}, 100, 70, 2500, 10, 1, 0); 
+        FDrive.RotMoveToTarget({48, 48}, 60, 2000, 1, 0);
+
+
+        // 清角
+        wait(600, msec);
+        FDrive.turnToAngle(90, 70, 1000, 1);
+        FDrive.moveInches(13, 100, 1000, 1);
+        FDrive.turnToTarget({100, 100}, 70, 1500, 0, 1);
+        FDrive.moveInches(20, 100, 1000, 1);
+        clear_corner_ring();
     }
     // FDrive.RotMoveToTarget({-48, 24}, 60, 2000, 1, 0);
     // FDrive.turnToTarget({-70, 0}, 70, 1000, 0, 1);
