@@ -6,7 +6,6 @@
 #include "Odom.hpp"
 #include "vex.h"
 #include "Enc_odom.hpp"
-#include "Rota_odom.hpp"
 
 namespace tjulib{
 

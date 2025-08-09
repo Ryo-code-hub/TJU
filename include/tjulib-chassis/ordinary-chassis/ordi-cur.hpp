@@ -99,9 +99,9 @@ namespace tjulib
                 prev_speed = finalTurnSpeed;
                 if(!fwd){ finalTurnSpeed = -finalTurnSpeed; }
                 VRUN((1+gamma)*finalTurnSpeed, (1-gamma)*finalTurnSpeed);
-                task::sleep(2);
+                task::sleep(5);
             }
-            printf("out\n");
+
             circleControl->resetpid();
 
             VRUN(0, 0);
@@ -136,7 +136,7 @@ namespace tjulib
             T theta_deg = optimalTurnAngle(theta_deg_dest, theta_deg_origin);
             // printf("theta_deg:%lf\n", theta_deg);
             // 计算gamma 左轮+ 右轮- 这里有疑问
-            T gamma = 1.5 * (car_width * sin(0.5 * theta_deg / toDegrees)) / (d); 
+            T gamma = 2 * (car_width * sin(0.5 * theta_deg / toDegrees)) / (d); 
             // printf("gamma:%lf\n", gamma);
             return gamma;
         }
@@ -169,13 +169,13 @@ namespace tjulib
 
         ==========================================================*/
         // maxSpeed推荐速度不要超过60
-        void RotMoveToTarget(Point target, T maxSpeed, T maxtime_ms, int back = 1, int continual = 0, T max_gamma = 2){
+        void RotMoveToTarget(Point target, T maxSpeed, T maxtime_ms, int back = 1, int continual = 0, T max_gamma = 2, int flag = 1){
             // 先计算相对夹角，确定是否需要先进行一次强制转向对齐（前方的直接走，要是在后方需要先进性一次强制对齐）
             T relativeDeg = getLocalDegree(target);
             if(!back){
                 relativeDeg = fabs(180 - relativeDeg);
             }
-            if(relativeDeg > 60 && relativeDeg < 300){
+            if(relativeDeg > 60 && relativeDeg < 300 && flag){
                 Ordi_StraChassis::turnToTarget(target, maxSpeed, maxtime_ms, 1, back);
             }
               
@@ -197,7 +197,7 @@ namespace tjulib
             circleControl->resetpid();
 
             //  圆弧转向控制
-            while (!circleControl->overflag() && (fabs(error) >= 2)) // If within acceptable distance, PID output is zero.
+            while (!circleControl->overflag() || (fabs(error) >= 2)) // If within acceptable distance, PID output is zero.
             {
                 //printf("gamma: %lf",(double)(car_width/distance)*sin(3.14159*0.5*(targetDeg-currentAngle)/180));
                 //printf("targetDeg: %f \n", targetDeg);
@@ -208,6 +208,7 @@ namespace tjulib
                 // printf("error: %lf\n",error);
                 // 最大时间限制
                 if(totaltime=mytime.time(msec)>=maxtime_ms) {
+                    printf("rot move to target time out\n");
                     break;
                 }
 
@@ -218,8 +219,6 @@ namespace tjulib
                 
                 // 角度修正，通过角度修正，一方面把target和current两个angle都变换到-360~360之间，另一方面也变换为控制目标差值直接target-current的情况
                 error = GetDistance(position->globalPoint, target);
-                printf("globalPoint:%lf,%lf\n", position->globalPoint.x, position->globalPoint.y);
-                printf("error:%lf\n", error);
                 // gamma = CalcuGamma(target); // 转向算子
                 gamma =  CalcuGamma(target);
                 relativeDeg = getLocalDegree(target);
@@ -256,13 +255,13 @@ namespace tjulib
                 }else{
                     gamma = fabs(gamma) > max_gamma ? (flag * max_gamma) : gamma;
                 }
-                printf("gamma_fixed:%lf\n", gamma);
-                printf("finalTurnSpeed:%lf\n", finalTurnSpeed);
+                // printf("gamma_fixed:%lf\n", gamma);
+                // printf("finalTurnSpeed:%lf\n", finalTurnSpeed);
                 VRUN((1 + gamma)*finalTurnSpeed, (1 - gamma)*finalTurnSpeed);
 
                 last_error = error;
 
-                task::sleep(5);
+                task::sleep(10);
             }
 
             circleControl->resetpid();
@@ -423,6 +422,7 @@ namespace tjulib
             while (!circleControl->overflag() || (fabs(error) >= 2)){
 
                 if ((totaltime = mytime.time(msec)) >= maxtime_ms ){
+                    printf("BrmMove\n");
                     break;
                 }
 
@@ -431,14 +431,14 @@ namespace tjulib
                 }
                 
                 current = Point(PosTrack->position->globalPoint.x, PosTrack->position->globalPoint.y, convert_yZero_to_xZero(imu.angle()));
-                // printf("current: (%lf, %lf, %lf)\n", current.x, current.y, convert_yZero_to_xZero(current.angle));
+                printf("current: (%lf, %lf, %lf)\n", current.x, current.y, convert_yZero_to_xZero(current.angle));
                 d = current.distanceTo(target);
 
                 // 计算临时趋向点carrot
                 Point carrot(target.x - d * cos(theta_rad) * dlead, target.y - d * sin(theta_rad) * dlead);
-                // printf("theta_rad : %lf\n", theta_rad);
-                printf("carrot: (%lf, %lf) \n", carrot.x, carrot.y);
-                printf("d = %lf \n", d);
+                //printf("theta_rad : %lf\n", theta_rad);
+                //printf("carrot: (%lf, %lf) \n", carrot.x, carrot.y);
+                //printf("d = %lf \n", d);
 
                 error = current.distanceTo(carrot);
 
@@ -472,7 +472,7 @@ namespace tjulib
                     gamma_stop = true;
                 }
 
-                printf("gamma : %lf \n", gamma);
+                //printf("gamma : %lf \n", gamma);
                 VRUN((1 + gamma / 2)*finalTurnSpeed, (1 - gamma / 2)*finalTurnSpeed);
 
                 last_error = error;

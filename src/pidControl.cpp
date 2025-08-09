@@ -89,7 +89,7 @@ namespace tjulib
             speed = -params->minSpeed;
         }
 
-        //printf("P: %lf I: %lf D: %lf speed: %lf \n, max : %lf, min : %lf \n", P, I, D, speed, maxSpeed, params->minSpeed);
+        // printf("P: %lf I: %lf D: %lf speed: %lf \n, max : %lf, min : %lf \n", P, I, D, speed, maxSpeed, params->minSpeed);
     
         return speed;
     }

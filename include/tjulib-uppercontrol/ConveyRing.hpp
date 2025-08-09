@@ -213,4 +213,47 @@ namespace tjulib
         ring_convey_spin = false;
         return 0;
     }
+    int sensor_getringhalf()
+    {
+        mutex convey_belt_mutex;
+        timer time;
+        convey_belt_mutex.lock();
+        time.clear();
+        while(time<2000)
+        {
+            roller_group.spin(forward, 100, pct);
+            convey_belt.spin(forward, 30, pct);
+            if(RING_OpticalSensor.isNearObject())
+            {
+                wait(500,msec);
+                convey_belt.spin(forward, 0, pct);
+                break;
+            }
+            task::sleep(10);
+        }
+        convey_belt_mutex.unlock();
+        return 0;
+    }
+    int sidestake_getring()
+    {
+        mutex convey_belt_mutex;
+        timer time;
+        convey_belt_mutex.lock();
+        time.clear();
+        while(time<3000){
+            convey_belt.spin(forward, 50, pct);
+            if(RING_OpticalSensor.isNearObject())
+            {
+                convey_belt.spin(forward, 100, pct);
+                wait(1000,msec);
+                convey_belt.spin(reverse, 20, pct);
+                wait(300,msec);
+                convey_belt.spin(forward, 0, pct);  
+                break;
+            }
+            task::sleep(20);
+        }
+        convey_belt_mutex.unlock();
+        return 0;
+    }
 }

@@ -91,7 +91,7 @@ namespace tjulib{
                 prevGlobalPoint.y = globalPoint.y;
                
                 // 调试信息打印
-                //printf("x : %lf , y : %lf  , heading : %lf imu : %lf\n",globalPoint.x  ,globalPoint.y  , globalPoint.angle, imu.angle());
+                printf("x : %lf , y : %lf  , heading : %lf imu : %lf\n",globalPoint.x  ,globalPoint.y  , globalPoint.angle, imu.angle());
                 // printf("GPS x : %lf cell , y : %lf cell , angle : %lf , rotation : %lf\n", GPS_.xPosition()/cell , GPS_.yPosition()/cell, GPS_.heading(),Math::getWrap360( imu.rotation()));
                 this_thread::sleep_for(5);
             }

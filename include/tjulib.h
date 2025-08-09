@@ -19,7 +19,5 @@
 #include "tjulib-motionplanner/tjulib-pathplanner/rrt.hpp"
 //HS地图
 #include "tjulib-map/HighStakeMap.hpp"
-// vex ai
-#include "vex-ai/ai_functions.h"
-#include "vex-ai/ai_robot_link.h"
+
 

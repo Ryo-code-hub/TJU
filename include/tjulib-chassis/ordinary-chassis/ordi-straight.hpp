@@ -57,6 +57,7 @@ namespace tjulib
 
                 if (totaltime = mytime.time(msec) >= maxtime_ms)
                 {
+                    printf("turn to angle TLE");
                     break;
                 }
 
@@ -97,18 +98,17 @@ namespace tjulib
             T targetDistant = inches;
             T startError = (position->LeftBaseDistance + position->RightBaseDistance) / 2;
             fwdControl->resetpid();
-            // printf("startError: %lf \n", startError);
+
             while (!fwdControl->overflag()) // If within acceptable distance, PID output is zero.
             {
                 targetDistant = inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2); // Obtain the closest angle to the target position
-                // printf("target Distance: %lf \n", targetDistant);
-                // printf("LeftBaseDistance: %lf \n", position->LeftBaseDistance);
                 if (std::fabs(targetDistant) <= fwdControl->params->errorThreshold)
                 {
                     fwdControl->cnt++;
                 }
                 if (mytime.time(msec) >= maxtime_ms)
                 {
+                    printf("moveInches TLE\n");
                     break;
                 }
                 finalFwdSpeed = fwdControl->pidCalcu(targetDistant, maxSpeed); // Plug angle into turning PID and get the resultant speed
@@ -126,12 +126,54 @@ namespace tjulib
                     }
                 if (!fwd)
                     finalFwdSpeed = -finalFwdSpeed;
-                VRUNStraight(finalFwdSpeed, finalFwdSpeed, finalFwdSpeed * 0.45);
+                
+                // VRUNStraight(finalFwdSpeed, finalFwdSpeed, finalFwdSpeed * 0.45);
                 //VRUN(finalFwdSpeed, finalFwdSpeed);
-
+                KP_VRUNStraight(finalFwdSpeed, finalFwdSpeed, initial_Angle);
                 task::sleep(25);
             }
             setStop(vex::brakeType::brake);
+            printf("angle_error: %lf \n", imu.angle() - initial_Angle);
+            printf("dis_error: %lf \n", inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2));
+            fwdControl->resetpid();
+        }
+
+        void moveInches_wopid(T inches, T Speed, double maxtime_ms , T final_dis, int pow,int fwd = 1)
+        {
+            double initial_Angle = imu.angle();
+            timer mytime;
+            mytime.clear();
+            T targetDistant = inches;
+            T startError = (position->LeftBaseDistance + position->RightBaseDistance) / 2;
+            T finalFwdSpeed = Speed;
+
+            while (targetDistant > 0) // If within acceptable distance, PID output is zero.
+            {
+                targetDistant = inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2); // Obtain the closest angle to the target position
+                if( targetDistant > final_dis)
+                {
+                    finalFwdSpeed = Speed;
+                }
+                else
+                {
+                    for(int i = 0; i < pow; i++)
+                    {
+                        finalFwdSpeed = finalFwdSpeed * (targetDistant / final_dis);
+                    }
+                }
+                if (mytime.time(msec) >= maxtime_ms)
+                {
+                    printf(" moveInches_wopid TLE\n");
+                    break;
+                }
+                if (!fwd)
+                    finalFwdSpeed = -finalFwdSpeed;
+                KP_VRUNStraight(finalFwdSpeed, finalFwdSpeed, initial_Angle);
+                //printf("final: %lf\n",finalFwdSpeed);
+                task::sleep(5);
+            }
+            setStop(vex::brakeType::brake);
+            
             printf("angle_error: %lf \n", imu.angle() - initial_Angle);
             printf("dis_error: %lf \n", inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2));
             fwdControl->resetpid();
@@ -189,7 +231,6 @@ namespace tjulib
                     target_angle -= 360;
                 }
             }
-            printf("target_angle: %lf \n", target_angle);
             turnToAngle(target_angle, maxSpeed, maxtime_ms, fwd);
         }
 

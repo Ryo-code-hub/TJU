@@ -16,7 +16,7 @@ namespace tjulib
     protected:
         std::vector<vex::motor *> &_leftMotors;
         std::vector<vex::motor *> &_rightMotors;
-        const int deadzone = 0;
+        const int deadzone = 10;
 
     public:
         Ordi_BaseChassis(std::vector<std::vector<vex::motor *> *> &_chassisMotors, pidControl *_motorpidControl, Position *_position, const T _r_motor) : BaseChassis(_chassisMotors, _motorpidControl, _position, _r_motor), _leftMotors(*chassisMotors[0]), _rightMotors(*chassisMotors[1]) {}
@@ -42,7 +42,8 @@ namespace tjulib
         // 打点移动
         void simpleMove(double vel, double sec)
         {
-            VRUN(vel, vel);
+            double initial_angle = imu.angle();
+            KP_VRUNStraight(vel, vel,initial_angle);
             task::sleep(1000 * sec);
             VRUN(0, 0);
             task::sleep(20);
@@ -143,6 +144,13 @@ namespace tjulib
              printf("delta_left_voltage: %lf \n", delta_voltage);
              VRUN(Lspeed - delta_voltage, Rspeed + delta_voltage);
                */
+        }
+
+        void KP_VRUNStraight(T Lspeed, T Rspeed, T initial_Angle)
+        {
+            // 直接用kp控制，控制项为与角度的差
+            VRUN(Lspeed-motorpidControl->params->kp*optimalTurnAngle(imu.angle(),initial_Angle), 
+                 Rspeed+motorpidControl->params->kp*optimalTurnAngle(imu.angle(),initial_Angle));
         }
 
         // 设置停止类型 : brake coast hold

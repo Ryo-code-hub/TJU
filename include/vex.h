@@ -11,14 +11,10 @@
 #include "v5_vcs.h"
 
 #include "robot-config.h"
-#include "vex-ai/ai_jetson.h"
-#include "vex-ai/ai_robot_link.h"
 
 #include <vector>
 
-extern ai::jetson      jetson_comms;
-extern ai::robot_link  link;
-extern int dashboardTask( void );
+
 
 #define waitUntil(condition) \
   do                         \

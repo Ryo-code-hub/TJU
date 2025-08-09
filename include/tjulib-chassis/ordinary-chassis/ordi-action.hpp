@@ -58,7 +58,7 @@ namespace tjulib
             case 5:        //爬塔
                 back = 1;
                 LastGoToTower(target, goal_pt_track_time, maxSpeed, maxtime_ms, move_gaptime ,fwd, back);
-                break;
+                break; 
             default:
                 break;
             }
@@ -69,7 +69,7 @@ namespace tjulib
         void MoveForRing(Point target, T goal_pt_track_time = 100, T maxSpeed = 100, T maxtime_ms = 15000, T move_gaptime = 10 ,int fwd = 1, int back = 0){
         
             /*= Step1 : 如果机器人在操作半径外则需要先到达可执行的操作半径范围内 =*/
-            const T radius = 15; 
+            const T radius = 10; 
             if(fabs(GetDistance(position->globalPoint, target)) >= radius){  
 
                 /*= Step1.1 : 计算轨迹与圆的交点 =*/
@@ -90,7 +90,7 @@ namespace tjulib
             roller_group.spin(forward, 100, pct);
             ring_convey_spin = true;
             is_reverse = false;
-            moveInches(8,70,400,1);
+            // moveInches(8,100,400,1);
             //simpleMove(40, 0.4);
 
         }
@@ -120,9 +120,9 @@ namespace tjulib
 
         // 取桩
         void MoveForStake(Point target, T goal_pt_track_time = 100, T maxSpeed = 100, T maxtime_ms = 15000, T move_gaptime = 10 ,int fwd = 1, int back = 1){
-            turnToTarget(target,  maxSpeed, maxtime_ms, 0, 0);
+            // turnToTarget(target,  maxSpeed, maxtime_ms, 0, 0);
             /*= Step1 : 如果机器人在操作半径外则需要先到达可执行的操作半径范围内 =*/
-            const T radius = 20; 
+            const T radius = 15; 
             if(fabs(GetDistance(position->globalPoint, target)) >= radius){  
 
                 /*= Step1.1 : 计算轨迹与圆的交点 =*/
@@ -133,8 +133,8 @@ namespace tjulib
             }
 
             /*= Step2 :执行最后一步动作 =*/
-            turnToTarget(target,  maxSpeed, maxtime_ms, 0, 0);
-            simpleMove(-45, 0.6);
+            turnToTarget(target,  maxSpeed, 0.5 * maxtime_ms, 0, 0);
+            moveInches(15,50,1000, 0);
             gas_hold.state(100, pct);
         }
 
@@ -206,6 +206,36 @@ namespace tjulib
             simpleMove(50,0.3);// 往后溜一下，防止被卡住
 
         }
+
+        // void AVMoveForRing(aivision& AV,aivision::aiobjdesc b_ring, Point target, T move_maxSpeed, T pixel_maxSpeed, double maxtime_ms, bool stake = 1,int fwd = 1, int back = 0){
+        
+        //     /*= Step1 : 如果机器人在操作半径外则需要先到达可执行的操作半径范围内 =*/
+        //     const T radius = 15; 
+        //     if(fabs(GetDistance(position->globalPoint, target)) >= radius){  
+
+        //         /*= Step1.1 : 计算轨迹与圆的交点 =*/
+        //         Point target_pt = CalcuTargetPoint(position->globalPoint, target, radius)[0];
+        //         printf("point_x = %.2lf,point_y = %.2lf\n",target_pt.x, target_pt.y);
+            
+        //         /*= Step1.2 : 到达外圈 =*/
+        //         RotMoveToTarget(target_pt, move_maxSpeed, maxtime_ms, 1, 0);
+        //         printf("1");
+        //         //wait_for_press();
+        //     }
+            
+        //     /*= Step2 :对齐，冲环 =*/
+        //     //turnToTarget(target,  maxSpeed, 0.7*maxtime_ms, 1, 1);
+        //     turncenter(AV, pixel_maxSpeed, maxtime_ms, b_ring, stake);
+        //     printf("2");
+        //     //wait_for_press();
+        //     // 开启吸环
+        //     roller_group.spin(forward, 100, pct);
+        //     ring_convey_spin = true;
+        //     is_reverse = false;
+        //     moveInches(8,100,400,1);
+        //     //simpleMove(40, 0.4);
+
+        // }
 
         std::vector<Point> CalcuTargetPoint(const Point& origin, const Point& dest, double radius) {
             // 计算从 origin 到 dest 的向量

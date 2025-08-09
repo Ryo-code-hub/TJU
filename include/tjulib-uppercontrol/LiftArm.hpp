@@ -10,12 +10,18 @@ namespace tjulib
     // 机械臂重制位置PID控制器函数
     double PIDController_arm(double targetAngle, double currentAngle, double &previousError, double &integral)
     {
-        // PID控制器参数
-        double Kp = 0.4;   // 比例系数
-        double Ki = 0.05; // 积分系数
-        double Kd = 4;  // 微分系数
+        // PID控制器参数小范围
+        double Kp = 1.2; // 比例系数
+        double Ki = 0.0; // 积分系数
+        double Kd = 48;  // 微分系数
+        if (abs(currentAngle - targetAngle) > 90)
+        {
+            Kp = 1.1;
+            Ki = 0.0;
+            Kd = 60;
+        }
         double error = targetAngle - currentAngle;
-        if(fabs(error)<2)
+        if (fabs(error) < 2)
             integral += error;
         double derivative = error - previousError;
         previousError = error;
@@ -44,22 +50,20 @@ namespace tjulib
         return 0;
     }
 
-    void Arm2getring2()
+    void Arm2getring()
     {
-
-        if(!ArmRotationSensor.installed())
-            return;
-        double targetAngle = 19; // 目标角度
+        double targetAngle = 40; // 目标角度
         double previousError = 0.0;
         double integral = 0.0;
-        double currentAngle = ArmRotationSensor.position(degrees);
+        double currentAngle = lift_arm.position(degrees);
         int most_times = 40;
         while (most_times--)
         {
-            currentAngle = ArmRotationSensor.position(degrees);
+            printf("currentAngle = %.2lf, targetAngle = %.2lf\n,lift_arm: %.2lf\n\n", currentAngle, targetAngle, lift_arm.position(degrees));
+            currentAngle = lift_arm.position(degrees);
             if (fabs(currentAngle - targetAngle) < 0.5)
             {
-                int check_times = 5;
+                int check_times = 1;
                 bool pd = true;
                 while (check_times--)
                 {
@@ -80,67 +84,56 @@ namespace tjulib
             previousError = error;
 
             double speed = PIDController_arm(targetAngle, currentAngle, previousError, integral);
-            if (speed > 15)
-                speed = 15;
-            printf("speed: %lf\n", speed);
             lift_arm.spin(forward, speed, pct);
             wait(0.04, seconds);
-
         }
         lift_arm.stop(hold);
     }
 
-    void Arm2getring()
+    int Arm2degree(double targetAngle)
     {
+        double previousError = 0.0;
+        double integral = 0.0;
+        double currentAngle = ArmRotationSensor.position(degrees);
+        int most_times = 40;
+        while (most_times--)
+        {
+            currentAngle = ArmRotationSensor.position(degrees);
+            if (fabs(currentAngle - targetAngle) < 0.5)
+            {
+                int check_times = 1;
+                bool pd = true;
+                while (check_times--)
+                {
+                    if (fabs(currentAngle - targetAngle) < 0.5)
+                        continue;
+                    else
+                        pd = false;
+                    task::sleep(50);
+                    if (!pd)
+                        break;
+                }
+                if (pd)
+                    break;
+            }
+            double error = targetAngle - currentAngle;
+            integral += error;
+            double derivative = error - previousError;
+            previousError = error;
 
-        // double targetAngle = 19; // 目标角度
-        // double previousError = 0.0;
-        // double integral = 0.0;
-        // double currentAngle = ArmRotationSensor.position(degrees);
-        // int most_times = 40;
-        // while (most_times--)
-        // {
-        //     currentAngle = ArmRotationSensor.position(degrees);
-        //     if (fabs(currentAngle - targetAngle) < 0.5)
-        //     {
-        //         int check_times = 5;
-        //         bool pd = true;
-        //         while (check_times--)
-        //         {
-        //             if (fabs(currentAngle - targetAngle) < 0.5)
-        //                 continue;
-        //             else
-        //                 pd = false;
-        //             task::sleep(50);
-        //             if (!pd)
-        //                 break;
-        //         }
-        //         if (pd)
-        //             break;
-        //     }
-        //     double error = targetAngle - currentAngle;
-        //     integral += error;
-        //     double derivative = error - previousError;
-        //     previousError = error;
-
-        //     double speed = PIDController_arm(targetAngle, currentAngle, previousError, integral);
-        //     if (speed > 20)
-        //         speed = 20;
-        //     printf("speed: %lf\n", speed);
-        //     lift_arm.spin(forward, speed, pct);
-        //     wait(0.04, seconds);
-        // }
-        // if (abs(ArmRotationSensor.position(degrees) - targetAngle) > 0.5)
-        //     Arm2getring2();
-        // else
-        //     lift_arm.stop(hold);
-        lift_arm.spinTo(80, deg); // 机械臂位置
+            double speed = PIDController_arm(targetAngle, currentAngle, previousError, integral);
+            lift_arm.spin(forward, speed, pct);
+            wait(0.04, seconds);
+        }
+        lift_arm.stop(hold);
+        return;
     }
 
     // 机械臂位置一键宏
-    int liftarm_position(){
-    //    lift_arm.spinTo(4,deg);
-    lift_arm.spinTo(33,deg);
+    int liftarm_position()
+    {
+        //    lift_arm.spinTo(4,deg);
+        lift_arm.spinTo(33, deg);
         return 0;
     }
 }
