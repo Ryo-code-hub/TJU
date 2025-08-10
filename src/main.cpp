@@ -17,7 +17,8 @@ using namespace tjulib;
 
 enum AUTO_MODE
 {
-    RED_minus_attack
+    RED_minus_attack,
+    RED_minus_defense
 };
 /*---------------  模式选择  ---------------*/
 // 如果进行技能赛就def，否则注释，进行自动
@@ -27,9 +28,13 @@ enum AUTO_MODE
 // 如果要开启远程调试就def，否则就注释
 
 // 定义自动类型
-#define RED_MINUS_ATTACK
+// #define RED_MINUS_ATTACK
+#define RED_MINUS_DEFENSE
 
 #ifdef RED_MINUS_ATTACK
+#define RED
+#endif
+#ifdef RED_MINUS_DEFENSE
 #define RED
 #endif
 
@@ -536,7 +541,13 @@ double init_angle = 273.8; // 246.25
 #ifdef RED_MINUS_ATTACK
 double init_pos_x = -50;
 double init_pos_y = 64;
-double init_angle = 96.73;
+double init_angle = 95;
+#endif
+
+#ifdef RED_MINUS_DEFENSE
+double init_pos_x = -60;
+double init_pos_y = 12;
+double init_angle = 213.32;
 #endif
 
 void pre_auton()
@@ -571,6 +582,7 @@ void pre_auton()
     }
 
     // 这里考虑到只使用imu而不使用gps的情况
+    imu.calibrate();
     while (imu.isCalibrating())
     {
         task::sleep(8);
@@ -834,7 +846,6 @@ void autonomous()
     bool middle_stake = false;
     Lidar_detect_open = false;
     FDrive.setStop(brake);
-    gas_pull.state(100, pct);
     Point minus_pos(0,0);
     printf("init_pos\n");
     print_pos();
@@ -843,9 +854,14 @@ void autonomous()
     mode = RED_minus_attack;
 #endif
 
+#ifdef RED_MINUS_DEFENSE
+    mode = RED_minus_defense;
+#endif
+
     if (mode == RED_minus_attack){
 
         /*********************抢庄**********************/
+        gas_pull.state(100, pct);
         FDrive.moveInches_wopid(38,100,750,7,1,1); 
         gas_hold.state(100, pct);
         FDrive.VRUN(0, 0);
@@ -882,7 +898,7 @@ void autonomous()
 
 
         /*******************吸球（-48，48）************************/
-        FDrive.turnToAngle(270, 70, 2000, 1);
+        FDrive.turnToAngle(270, 80, 2000, 1);
         FDrive.moveInches(30, 50, 2000, 1);
 
 
@@ -890,14 +906,71 @@ void autonomous()
         FDrive.turnToAngle(315, 70, 2000, 1);
         clear_corner_ring();
 
-        /*********************** () *************************/
-        ring_convey_spin = false;
-        FDrive.turnToAngle(135, 70, 2000, 1);
-        gas_lift.state(100, pct);
-        FDrive.moveInches(68, 90, 3000, 1);
-        gas_lift.state(0, pct);
+        /*********************** (选择) *************************/
+
+        // a.) 挂塔
+            ring_convey_spin = false;
+            FDrive.turnToAngle(135, 70, 2000, 1);
+            gas_lift.state(100, pct);
+            FDrive.moveInches(68, 90, 3000, 1);
+            gas_lift.state(0, pct);
 
     } 
+
+    if (mode == RED_minus_defense){
+
+        /*********************** 联队 *********************/
+        lift_arm.spin(forward, 90, pct);
+        wait(600, msec);
+        lift_arm.stop(coast);
+        
+        // lift_arm.spin(reverse, 100, pct);
+        // wait(500, msec);
+        // lift_arm.stop(coast);
+
+        /***********************后退+转向+夹桩 *********************/
+        FDrive.moveInches(26, 80, 2000, 0);
+        FDrive.turnToAngle(0, 70, 2000, 1);
+        FDrive.moveInches(40, 70, 2000, 0);
+        FDrive.simpleMove(-30, 0.4);
+        gas_hold.state(100, pct);
+        wait(500, msec);
+
+        /***********************环（-60，0）************************/
+        FDrive.turnToTarget({-54, 0}, 70, 2000, 1, 1);
+        ring_convey_spin = true;
+        roller_group.spin(forward, 100, pct);
+        FDrive.moveInches(10, 50, 1500, 1);
+
+        /***********************环（-48，48）收臂************************/
+        FDrive.turnToAngle(0, 70, 1000, 1);
+        lift_arm.spin(reverse, 70, pct);
+        FDrive.moveInches(42, 80, 2500, 1);
+        FDrive.moveInches(15, 50, 2000, 1);
+        lift_arm.stop(coast);
+
+        /***********************环（-24,48）****************************/
+        FDrive.turnToAngle(90, 70, 1500, 1);
+        gas_head.state(0, pct);
+        FDrive.moveInches(24, 60, 2000, 1);
+        gas_head.state(100, pct);
+        wait(700, msec);
+        FDrive.moveInches(24, 40, 2000, 0);
+
+        /*************************清角**************************/
+        FDrive.turnToAngle(315, 70, 2000, 1);
+        clear_corner_ring();
+
+        /*********************** (选择) *************************/
+
+        // a.) 挂塔
+            ring_convey_spin = false;
+            FDrive.turnToAngle(135, 70, 2000, 1);
+            gas_lift.state(100, pct);
+            FDrive.moveInches(68, 90, 3000, 1);
+            gas_lift.state(0, pct);
+
+    }
 
     printf("auto_time = %.2lf\n",mytime.time(sec));
 }
@@ -999,7 +1072,9 @@ void skillautonoumous()
 void testcontrol()
 {
     // FDrive.turnToAngle(180, 70, 2000, 1);
-    FDrive.moveInches(24, 70, 2000, 0);
+    // FDrive.moveInches(24, 70, 2000, 0);
+        FDrive.turnToAngle(270, 70, 2000, 1);
+
 }
 /***************************
 
