@@ -92,7 +92,7 @@ bool is_red = false;
 */
 
 pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake*12/8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)turn_pid(1.5, 0, 13, 15, 0.5, 16, 3)
-    turn_pid(1.5, 0, 13, 15, 0.5, 16, 3),         // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
+    turn_pid(1.5, 0, 13, 15, 0.5, 18, 3),         // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
     cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                              // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
     cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                               // 其他时候的参数
     straightline_pid(1, 0.00, 0.5, 0.5, 0.5, 0, 0),
@@ -977,7 +977,7 @@ void autonomous()
         gas_head.state(0, pct);
         FDrive.moveInches(24, 60, 2000, 1);
         gas_head.state(100, pct);
-        wait(700, msec);
+        wait(500, msec);
         FDrive.moveInches(24, 40, 2000, 0);
 
         /*************************清角**************************/
@@ -1014,6 +1014,8 @@ void autonomous()
         wait(800, msec);
 
         /*********************夹取**********************/
+        // FDrive.pixel_trun_move_color(AV, 40, 30, 1500, AIgreen, 1);
+        // FDrive.turncenter_color(AV, 30, 1500, AIgreen, 1);
         FDrive.turnToAngle(180 + imu.angle(deg), 70, 2000, 1);
         FDrive.moveInches(15, 60, 2000, 0);
         // FDrive.moveInches_wopid(30, 30, 2000, 5,1,0);
@@ -1041,13 +1043,20 @@ void autonomous()
 
         /*********************** (选择) *************************/
 
-        // a.) 挂塔
+        // a.) 直挂塔
+            // ring_convey_spin = false;
+            // FDrive.turnToAngle(135, 70, 2000, 1);
+            // gas_lift.state(100, pct);
+            // FDrive.moveInches(68, 90, 3000, 1);
+            // gas_lift.state(0, pct);
+        
+        // b.) 曲线挂塔
             ring_convey_spin = false;
-            FDrive.turnToAngle(135, 70, 2000, 1);
+            FDrive.turnToAngle(120, 70, 2000, 1);
+            PosTrack->setPosition({-64, 64, imu.angle(deg)});
             gas_lift.state(100, pct);
-            FDrive.moveInches(68, 90, 3000, 1);
+            FDrive.BmrMoveToPose(PosTrack, {-12, 12, 135}, 60, 3000, 0.5, 5, 1, 1);
             gas_lift.state(0, pct);
-
     }
     printf("auto_time = %.2lf\n",mytime.time(sec));
 }
