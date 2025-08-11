@@ -11,7 +11,6 @@
 #include <string>
 #include <memory>
 
-
 using namespace vex;
 using namespace tjulib;
 
@@ -40,10 +39,6 @@ enum AUTO_MODE
 // #define BLUE_MINUS_ATTACK
 #define BLUE_MINUS_DEFENSE
 // #define BLUE_MINUS_MID
-
-
-
-
 
 /*-------------------------------------------*/
 
@@ -97,10 +92,10 @@ bool is_red = false;
     stop_num               (int_type)
 */
 
-pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake*12/8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)turn_pid(1.5, 0, 13, 15, 0.5, 16, 3)
-    turn_pid(1.5, 0, 13, 15, 0.5, 18, 3),         // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
-    cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                              // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
-    cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                               // 其他时候的参数
+pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake * 12 / 8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)turn_pid(1.5, 0, 13, 15, 0.5, 16, 3)
+    turn_pid(1.5, 0, 13, 15, 0.5, 18, 3),                                      // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
+    cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                                     // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
+    cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                                      // 其他时候的参数
     straightline_pid(1, 0.00, 0.5, 0.5, 0.5, 0, 0),
     wheelmotor_pid(0.23, 0.01, 0.02, 50, 5, 0, 10),
     purepursuit_pid(1.5, 0.05, 0.15, 3, 1, 20, 15),
@@ -188,14 +183,14 @@ int color_detect()
             if (hue_value < 90 || hue_value > 290)
             {
                 pre_color = RED_COLOR;
-                //printf("red\n");
-                //printf("hue_value: %lf\n", hue_value);
+                // printf("red\n");
+                // printf("hue_value: %lf\n", hue_value);
             }
             else if (hue_value > 100 && hue_value < 290)
             {
                 pre_color = BLUE_COLOR;
-                //printf("blue\n");
-                //printf("hue_value: %lf\n", hue_value);
+                // printf("blue\n");
+                // printf("hue_value: %lf\n", hue_value);
             }
         }
         task::sleep(0);
@@ -218,35 +213,38 @@ int Lidar_receiveTask()
 
     double a = 11.2511586;
     double b = 10.0799011;
-    double new_x, new_y ;
+    double new_x, new_y;
     double x, y;
     while (1)
     {
         int nRead = vexGenericSerialReceive(Serialport, rxbuf, sizeof(rxbuf));
-        //printf("nRead: %d \n", nRead);
-        if (nRead != 0){
         // printf("nRead: %d \n", nRead);
-        char tag0[10];
-        char tag1[10];
-        int ret = sscanf((const char*)rxbuf, "%s %lf %s %lf", tag0, &x, tag1, &y);
-        if (ret == 4 && nRead > 110){
-        // printf("nRead: %d \n", nRead);
-        // printf("origin:%s\n", rxbuf);
-        tjulib::Point p(x, y);
-        // transform_point(p);
-        
-        new_x = p.x + a * cos(imu.angle(deg)/180 * PI) / 2 - b * sin(imu.angle(deg)/180 * PI) / 2;
-        new_y = p.y - a * sin(imu.angle(deg)/180 * PI) / 2 - b * cos(imu.angle(deg)/180 * PI) / 2;
-        if (Lidar_detect_open == true){
-            PosTrack->setPosition({new_x, new_y, imu.angle(deg)});
-            printf("in\n");
+        if (nRead != 0)
+        {
+            // printf("nRead: %d \n", nRead);
+            char tag0[10];
+            char tag1[10];
+            int ret = sscanf((const char *)rxbuf, "%s %lf %s %lf", tag0, &x, tag1, &y);
+            if (ret == 4 && nRead > 110)
+            {
+                // printf("nRead: %d \n", nRead);
+                // printf("origin:%s\n", rxbuf);
+                tjulib::Point p(x, y);
+                // transform_point(p);
+
+                new_x = p.x + a * cos(imu.angle(deg) / 180 * PI) / 2 - b * sin(imu.angle(deg) / 180 * PI) / 2;
+                new_y = p.y - a * sin(imu.angle(deg) / 180 * PI) / 2 - b * cos(imu.angle(deg) / 180 * PI) / 2;
+                if (Lidar_detect_open == true)
+                {
+                    PosTrack->setPosition({new_x, new_y, imu.angle(deg)});
+                    printf("in\n");
+                }
+
+                printf("origin(%lf, %lf)\n", p.x, p.y);
+            }
         }
 
-        printf("origin(%lf, %lf)\n", p.x, p.y);
-        }
-    }
-
-        this_thread::sleep_for(100); //60
+        this_thread::sleep_for(100); // 60
     }
 
     return (0);
@@ -259,17 +257,16 @@ int Lidar_transmitTaks()
     // 改变波特率，默认为230k
     vexGenericSerialBaudrate(Serialport, 115200);
     vexGenericSerialFlush(Serialport);
-    while(1)
+    while (1)
     {
-        double angle=imu.angle(deg) / 180.0 * M_PI; 
-        double time=imu.timestamp()-start_time;
+        double angle = imu.angle(deg) / 180.0 * M_PI;
+        double time = imu.timestamp() - start_time;
         char msg[100] = "Imu";
-    
-        sprintf(msg,"Imu %.6lf %.6lf\t",angle, time);
+
+        sprintf(msg, "Imu %.6lf %.6lf\t", angle, time);
         int msglen = strlen(msg);
         int msgCount = vexGenericSerialTransmit(Serialport, (uint8_t *)msg, msglen);
-        this_thread::sleep_for(1); //100
-        
+        this_thread::sleep_for(1); // 100
     }
 }
 static bool detect_open = true;
@@ -293,15 +290,14 @@ int ring_detect()
             {
 
                 if (pre_color == CONDITION)
-                {                    
-                    wait(30,msec);
+                {
+                    wait(30, msec);
                     ring_convey_spin = false;
                     convey_belt.stop(brake);
                     wait(300, msec);
                     is_reverse = false;
                     ring_convey_spin = true;
                 }
-
             }
         }
         task::sleep(0);
@@ -389,16 +385,16 @@ int receivedTask()
 int auto_pre()
 {
     Arm2getring();
-    wait(400,msec);
+    wait(400, msec);
     ring_convey_spin = true;
-    wait(300,msec);
+    wait(300, msec);
     ring_convey_spin = false;
-    lift_arm.spin(forward,100,pct);
-    wait(150,msec);
+    lift_arm.spin(forward, 100, pct);
+    wait(150, msec);
     lift_arm.stop(hold);
     ring_convey_spin = true;
     is_high_speed = false;
-    while(1)
+    while (1)
     {
         if (RING_OpticalSensor.isNearObject())
         {
@@ -407,15 +403,16 @@ int auto_pre()
     }
     is_high_speed = true;
     ring_convey_spin = false;
-    wait(800,msec);
-    //roller_group.spin(reverse,100,pct);
-    
-    //wait(400,msec);
+    wait(800, msec);
+    // roller_group.spin(reverse,100,pct);
+
+    // wait(400,msec);
     return 0;
 }
 
 // Lidar更新线程
-int Lidar_update(){
+int Lidar_update()
+{
     // int msgCount = 0;
     // 启动rx线程
     // pre_auton();
@@ -537,7 +534,7 @@ double init_pos_x = -53.5;
 double init_pos_y = -27.5;
 double init_angle = 90;
 #endif
-//RED_MINUS
+// RED_MINUS
 #ifdef AUTO_RED_MINUS
 // double init_pos_x = -61.73;
 // double init_pos_y = -14.833;
@@ -545,7 +542,7 @@ double init_angle = 90;
 
 // double init_pos_x = 50.49;
 // double init_pos_y = 62.31;
-// double init_angle = 246.25; 
+// double init_angle = 246.25;
 #endif
 
 #ifdef AUTO_BLUE_MINUS
@@ -615,7 +612,7 @@ void pre_auton()
 
     /***********imu、gps、distancesensor、vision等设备初始化************/
     FDrive.setBrakeType(coast);
-    //gas_head.state(100, pct);
+    gas_head.state(100, pct);
     printf("pre-auton start\n");
     if (GPS_.installed())
     {
@@ -658,16 +655,15 @@ void pre_auton()
         if (m->installed())
         {
             motor_cnt++;
-        std::cout<<m->index()<<std::endl;
+            std::cout << m->index() << std::endl;
         }
-            
     }
     for (motor *m : _rightMotors)
     {
         if (m->installed())
         {
             motor_cnt++;
-        std::cout<<m->index()<<std::endl;
+            std::cout << m->index() << std::endl;
         }
     }
     printf("motor cnt: %d\n", motor_cnt);
@@ -678,19 +674,20 @@ void pre_auton()
     // }
 
     printf("lidar flag: %d", lidar_flag);
-    if (lidar_flag){
+    if (lidar_flag)
+    {
         printf("in");
         timer my_clock;
         vexGenericSerialEnable(Serialport, 0);
         // 改变波特率，默认为230k
         vexGenericSerialBaudrate(Serialport, 115200);
-        start_time=my_clock.system();
+        start_time = my_clock.system();
         // start_time = imu.timestamp();
         printf("%d", start_time);
         char msg[1024];
-        sprintf(msg,"%.6lf\t",start_time);
+        sprintf(msg, "%.6lf\t", start_time);
         int msglen = strlen(msg);
-        for(int i=0;i<=2;i++)
+        for (int i = 0; i <= 2; i++)
         {
             int msgCount = vexGenericSerialTransmit(Serialport, (uint8_t *)msg, msglen);
             Brain.Screen.setCursor(3, 2);
@@ -713,11 +710,12 @@ void pre_auton()
 
     Lidar_detect_open = true;
 
-    if (lidar_flag){
+    if (lidar_flag)
+    {
 
         thread Lidar_update_(Lidar_update);
     }
-    lift_arm.stop(hold);    
+    lift_arm.stop(hold);
     // ArmRotationSensor.setPosition(0, deg);
     is_high_speed = true;
     // GPS更新线程
@@ -735,7 +733,6 @@ void dragon_head()
 {
     gas_up.state(100, pct);
 }
-
 
 thread color_detect_(color_detect);
 thread ring_detect_(ring_detect);
@@ -792,28 +789,25 @@ void lift_arm_reset()
     ring_convey_spin = true;
 }
 
-
 void clear_corner_ring()
 {
     ring_convey_spin = true;
     is_reverse = false;
     roller_group.spin(reverse, 100, pct);
     gas_head.state(0, pct);
-    FDrive.moveInches(30, 40, 2000, 1);  //40
+    FDrive.moveInches(30, 40, 2000, 1); // 40
     gas_head.state(100, pct);
     roller_group.spin(forward, 100, pct);
     task::sleep(500);
     FDrive.moveInches(4, 40, 1000, 0);
 
-    for (int i = 0; i < 4; i++){
+    for (int i = 0; i < 4; i++)
+    {
         FDrive.moveInches(10, 70, 1000, 1);
         task::sleep(300);
         FDrive.moveInches(4, 40, 1000, 0);
     }
-
 }
-
-
 
 int half_in_convey()
 {
@@ -831,23 +825,21 @@ int half_in_convey()
         if (RING_OpticalSensor.isNearObject())
         {
             ring_convey_spin = false;
-            roller_group.spin(reverse,100,pct);
+            roller_group.spin(reverse, 100, pct);
             break;
         }
     }
     is_high_speed = true;
-    
 
     return 0;
 }
 
-
-int Arm2degreeWrapper(void *arg){
-    double angle = *static_cast<double*>(arg);
-    delete static_cast<double*>(arg);
+int Arm2degreeWrapper(void *arg)
+{
+    double angle = *static_cast<double *>(arg);
+    delete static_cast<double *>(arg);
     return Arm2degree(angle);
 }
-
 
 void autonomous()
 {
@@ -859,7 +851,7 @@ void autonomous()
     bool middle_stake = false;
     Lidar_detect_open = false;
     FDrive.setStop(brake);
-    Point minus_pos(0,0);
+    Point minus_pos(0, 0);
     printf("init_pos\n");
     print_pos();
 
@@ -887,22 +879,23 @@ void autonomous()
     mode = BLUE_minus_mid;
 #endif
 
-    if (mode == RED_minus_attack){
+    if (mode == RED_minus_attack)
+    {
 
         /*********************抢庄**********************/
         gas_pull.state(100, pct);
-        FDrive.moveInches_wopid(38,100,750,7,1,1); 
+        FDrive.moveInches_wopid(38, 100, 750, 7, 1, 1);
         gas_hold.state(100, pct);
         FDrive.VRUN(0, 0);
         printf("After catch the stake\n");
         print_pos();
-        wait(900,msec);
+        wait(900, msec);
 
-        FDrive.moveInches_wopid(20,80,1000,5,1,0);
+        FDrive.moveInches_wopid(20, 80, 1000, 5, 1, 0);
         gas_hold.state(0, pct);
-        FDrive.simpleMove(100,0.2);
+        FDrive.simpleMove(100, 0.2);
         FDrive.simpleMove(-100, 0.4);
-        wait(200,msec);
+        wait(200, msec);
         gas_pull.state(0, pct);
         wait(800, msec);
 
@@ -913,7 +906,6 @@ void autonomous()
         FDrive.simpleMove(-30, 0.6);
         gas_hold.state(100, pct);
         wait(800, msec);
-        
 
         /*********************吸球（-24，48）**********************/
         FDrive.turnToTarget({-24, 48}, 70, 1500, 1, 1);
@@ -925,11 +917,9 @@ void autonomous()
         gas_head.state(100, pct); // 翘头落下
         wait(1000, msec);
 
-
         /*******************吸球（-48，48）************************/
         FDrive.turnToAngle(270, 80, 2000, 1);
         FDrive.moveInches(30, 50, 2000, 1);
-
 
         /********************* 转向清角 **********************/
         FDrive.turnToAngle(315, 70, 2000, 1);
@@ -938,21 +928,21 @@ void autonomous()
         /*********************** (选择) *************************/
 
         // a.) 挂塔
-            ring_convey_spin = false;
-            FDrive.turnToAngle(135, 70, 2000, 1);
-            gas_lift.state(100, pct);
-            FDrive.moveInches(68, 90, 3000, 1);
-            gas_lift.state(0, pct);
+        ring_convey_spin = false;
+        FDrive.turnToAngle(135, 70, 2000, 1);
+        gas_lift.state(100, pct);
+        FDrive.moveInches(68, 90, 3000, 1);
+        gas_lift.state(0, pct);
+    }
 
-    } 
-
-    if (mode == RED_minus_defense){
+    if (mode == RED_minus_defense)
+    {
 
         /*********************** 联队 *********************/
         lift_arm.spin(forward, 90, pct);
         wait(600, msec);
         lift_arm.stop(coast);
-        
+
         // lift_arm.spin(reverse, 100, pct);
         // wait(500, msec);
         // lift_arm.stop(coast);
@@ -993,29 +983,29 @@ void autonomous()
         /*********************** (选择) *************************/
 
         // a.) 挂塔
-            ring_convey_spin = false;
-            FDrive.turnToAngle(135, 70, 2000, 1);
-            gas_lift.state(100, pct);
-            FDrive.moveInches(68, 90, 3000, 1);
-            gas_lift.state(0, pct);
-
+        ring_convey_spin = false;
+        FDrive.turnToAngle(135, 70, 2000, 1);
+        gas_lift.state(100, pct);
+        FDrive.moveInches(68, 90, 3000, 1);
+        gas_lift.state(0, pct);
     }
 
-    if (mode == RED_minus_mid){
+    if (mode == RED_minus_mid)
+    {
         /*********************抢庄**********************/
         gas_pull.state(100, pct);
-        FDrive.moveInches_wopid(43,100,800,7,1,1); 
+        FDrive.moveInches_wopid(43, 100, 800, 7, 1, 1);
         gas_hold.state(100, pct);
         FDrive.VRUN(0, 0);
         printf("After catch the stake\n");
         print_pos();
-        wait(900,msec);
+        wait(900, msec);
 
-        FDrive.moveInches_wopid(43,80,2000,5,1,0);
+        FDrive.moveInches_wopid(43, 80, 2000, 5, 1, 0);
         gas_hold.state(0, pct);
-        FDrive.simpleMove(100,0.2);
+        FDrive.simpleMove(100, 0.2);
         FDrive.simpleMove(-100, 0.4);
-        wait(200,msec);
+        wait(200, msec);
         gas_pull.state(0, pct);
         wait(800, msec);
 
@@ -1050,36 +1040,37 @@ void autonomous()
         /*********************** (选择) *************************/
 
         // a.) 直挂塔
-            // ring_convey_spin = false;
-            // FDrive.turnToAngle(135, 70, 2000, 1);
-            // gas_lift.state(100, pct);
-            // FDrive.moveInches(68, 90, 3000, 1);
-            // gas_lift.state(0, pct);
-        
+        // ring_convey_spin = false;
+        // FDrive.turnToAngle(135, 70, 2000, 1);
+        // gas_lift.state(100, pct);
+        // FDrive.moveInches(68, 90, 3000, 1);
+        // gas_lift.state(0, pct);
+
         // b.) 曲线挂塔
-            ring_convey_spin = false;
-            FDrive.turnToAngle(120, 70, 2000, 1);
-            PosTrack->setPosition({-64, 64, imu.angle(deg)});
-            gas_lift.state(100, pct);
-            FDrive.BmrMoveToPose(PosTrack, {-12, 12, 135}, 60, 3000, 0.5, 5, 1, 1);
-            gas_lift.state(0, pct);
+        ring_convey_spin = false;
+        FDrive.turnToAngle(120, 70, 2000, 1);
+        PosTrack->setPosition({-64, 64, imu.angle(deg)});
+        gas_lift.state(100, pct);
+        FDrive.BmrMoveToPose(PosTrack, {-12, 12, 135}, 60, 3000, 0.5, 5, 1, 1);
+        gas_lift.state(0, pct);
     }
-    
-    if (mode == BLUE_minus_attack){
+
+    if (mode == BLUE_minus_attack)
+    {
         /*********************抢庄**********************/
         gas_pull.state(100, pct);
-        FDrive.moveInches_wopid(45,100,750,7,1,1); 
+        FDrive.moveInches_wopid(45, 100, 750, 7, 1, 1);
         gas_hold.state(100, pct);
         FDrive.VRUN(0, 0);
         printf("After catch the stake\n");
         print_pos();
-        wait(900,msec);
+        wait(900, msec);
 
-        FDrive.moveInches_wopid(25,80,1000,5,1,0);
+        FDrive.moveInches_wopid(25, 80, 1000, 5, 1, 0);
         gas_hold.state(0, pct);
-        FDrive.simpleMove(100,0.2);
+        FDrive.simpleMove(100, 0.2);
         FDrive.simpleMove(-100, 0.4);
-        wait(200,msec);
+        wait(200, msec);
         gas_pull.state(0, pct);
         wait(800, msec);
 
@@ -1100,7 +1091,7 @@ void autonomous()
         FDrive.moveInches(5, 40, 1000, 0);
         gas_head.state(100, pct); // 翘头落下
         wait(1000, msec);
-        
+
         /*******************吸球（48，48）************************/
         FDrive.turnToAngle(90, 80, 2000, 1);
         FDrive.moveInches(30, 50, 2000, 1);
@@ -1112,33 +1103,32 @@ void autonomous()
         /*********************** (选择) *************************/
 
         // a.) 直挂塔
-            // ring_convey_spin = false;
-            // FDrive.turnToAngle(135, 70, 2000, 1);
-            // gas_lift.state(100, pct);
-            // FDrive.moveInches(68, 90, 3000, 1);
-            // gas_lift.state(0, pct);
-        
-        // b.) 曲线挂塔
-            ring_convey_spin = false;
-            FDrive.turnToAngle(210, 70, 2000, 1);
-            PosTrack->setPosition({64, 64, imu.angle(deg)});
-            gas_lift.state(100, pct);
-            FDrive.BmrMoveToPose(PosTrack, {12, 12, 225}, 60, 3000, 0.5, 10, 1, 1);
-            gas_lift.state(0, pct);
+        // ring_convey_spin = false;
+        // FDrive.turnToAngle(135, 70, 2000, 1);
+        // gas_lift.state(100, pct);
+        // FDrive.moveInches(68, 90, 3000, 1);
+        // gas_lift.state(0, pct);
 
+        // b.) 曲线挂塔
+        ring_convey_spin = false;
+        FDrive.turnToAngle(210, 70, 2000, 1);
+        PosTrack->setPosition({64, 64, imu.angle(deg)});
+        gas_lift.state(100, pct);
+        FDrive.BmrMoveToPose(PosTrack, {12, 12, 225}, 60, 3000, 0.5, 10, 1, 1);
+        gas_lift.state(0, pct);
     }
 
-    if (mode == BLUE_minus_defense){
+    if (mode == BLUE_minus_defense)
+    {
 
         /*********************** 联队 *********************/
         lift_arm.spin(forward, 90, pct);
         wait(600, msec);
         lift_arm.stop(coast);
-        
+
         // lift_arm.spin(reverse, 100, pct);
         // wait(500, msec);
         // lift_arm.stop(coast);
-        
 
         /***********************后退+转向+夹桩 *********************/
         FDrive.moveInches(22, 80, 2000, 0);
@@ -1173,32 +1163,33 @@ void autonomous()
         /*************************清角**************************/
         FDrive.turnToAngle(45, 70, 2000, 1);
         clear_corner_ring();
-        
+
         /*********************** (选择) *************************/
 
         // a.) 直挂塔
-            // ring_convey_spin = false;
-            // FDrive.turnToAngle(135, 70, 2000, 1);
-            // gas_lift.state(100, pct);
-            // FDrive.moveInches(68, 90, 3000, 1);
-            // gas_lift.state(0, pct);
-        
+        // ring_convey_spin = false;
+        // FDrive.turnToAngle(135, 70, 2000, 1);
+        // gas_lift.state(100, pct);
+        // FDrive.moveInches(68, 90, 3000, 1);
+        // gas_lift.state(0, pct);
+
         // b.) 曲线挂塔
-            ring_convey_spin = false;
-            FDrive.turnToAngle(210, 70, 2000, 1);
-            PosTrack->setPosition({64, 64, imu.angle(deg)});
-            gas_lift.state(100, pct);
-            FDrive.BmrMoveToPose(PosTrack, {12, 12, 225}, 60, 3000, 0.5, 10, 1, 1);
-            gas_lift.state(0, pct);
+        ring_convey_spin = false;
+        FDrive.turnToAngle(210, 70, 2000, 1);
+        PosTrack->setPosition({64, 64, imu.angle(deg)});
+        gas_lift.state(100, pct);
+        FDrive.BmrMoveToPose(PosTrack, {12, 12, 225}, 60, 3000, 0.5, 10, 1, 1);
+        gas_lift.state(0, pct);
     }
 
-    if (mode == BLUE_minus_mid){
+    if (mode == BLUE_minus_mid)
+    {
 
         // That's what I can not do.
 
         // /*********************抢庄**********************/
         // gas_pull.state(100, pct);
-        // // FDrive.moveInches_wopid(48,100,800,7,1,1); 
+        // // FDrive.moveInches_wopid(48,100,800,7,1,1);
         // FDrive.BmrMoveToPose(PosTrack, {12, 12, 200}, 100, 3000, 0.5, 10, 1, 1);
         // gas_hold.state(100, pct);
         // FDrive.VRUN(0, 0);
@@ -1215,128 +1206,219 @@ void autonomous()
         // wait(800, msec);
     }
 
-    printf("auto_time = %.2lf\n",mytime.time(sec));
+    printf("auto_time = %.2lf\n", mytime.time(sec));
 }
 
-
-
 #define stage1
-
 
 void skillautonoumous()
 {
     timer mytime;
     mytime.clear();
-    Lidar_detect_open = false;
-    #ifdef stage1
-    // FDrive.moveInches_wopid(20,100,1000,10,1,0);
-    // FDrive.moveInches_wopid(10,30,600,1,1,0);
-    // wait(200,msec);
-    // gas_hold.state(100,pct);
-    // wait(100,msec);
-    // printf("hold the first stake\n");
-    FDrive.moveInches_wopid(20,100,1000,10,1,0);
-    FDrive.moveInches_wopid(10,30,600,1,1,0);
-    wait(200,msec);
-    gas_hold.state(100,pct);
-    wait(100,msec);
-    printf("hold the first stake\n");
-    print_pos();
-    
-    FDrive.turnToTarget({24,48},100,1500);
-    wait(100,msec);
-    
+
+    // FDrive.turnToAngle(180, 70, 2000, 1);
+    // return;
+    // 一：打联队桩
     roller_group.spin(forward, 100, pct);
+    FDrive.moveInches(10, 70, 800, 1);
+    task::sleep(200);
+    FDrive.moveInches(14, 70, 800, 0);
+    roller_group.stop(hold);
+    FDrive.simpleMove(20, 0.01);
     ring_convey_spin = true;
-    FDrive.moveInches_wopid(22,100,800,1,1);
-    FDrive.pixel_trun_move_color(AV,90,30,600,AIred,1,0);
-    FDrive.turnToTarget({0,50},100,900);
-    FDrive.moveInches_wopid(10,100,250,1,1);
-    FDrive.pixel_trun_move_color(AV,80,30,700,AIred,1,0);
-    
-    FDrive.turnToTarget({-48,48},80,800);
-    FDrive.moveInches_wopid(30,100,950,1,1);
-    FDrive.pixel_trun_move_color(AV,80,40,500,AIred,1,0);
-    FDrive.turnToTarget({-72,76},100,800);
-    wait(100,msec);
-    FDrive.moveInches_wopid(12,100,500,1,1);
-    FDrive.pixel_trun_move_color(AV,80,35,800,AIred,1,0);
+    task::sleep(1000);
 
-    FDrive.moveInches_wopid(8,60,400,1,1,0);
-    wait(100,msec);
-    FDrive.turnToAngle(imu.angle()+180,80,1000);
-    wait(100,msec);
-    FDrive.moveInches_wopid(14,60,600,1,1,0);
-    gas_hold.state(0,pct);
-    
-    
+    /**************** checkpoint ****************/
+    // FDrive.moveInches(10, 70, 800, 1);
+    // return;
+    /********************************************/
 
-    // FDrive.moveInches_wopid(20,60,1000,1,1,1);
-    //FDrive.RotMoveToTarget({5,40},60,2500);
-    FDrive.BmrMoveToPose(PosTrack, {8, 34, 120}, 80, 1900, 0.5, 5, 1, 1);
-    // wait(200,msec);
-    // FDrive.turnToTarget({24,24},60,800);
-    FDrive.stake_turncenter(AV,30,900,1);
-    wait(100,msec);
-    FDrive.turnToAngle(imu.angle()+180,80,1000);
-    wait(100,msec);
-    FDrive.moveInches_wopid(15,100,400,10,1,0);
-    FDrive.moveInches_wopid(10,30,450,1,1,0);
-    gas_hold.state(100,pct);
-    wait(100,msec);
-    
-    FDrive.turnToAngle(45,80,1000);
-    //FDrive.turnToTarget({48,48},80,1000);
-    wait(100,msec);
-    FDrive.moveInches_wopid(4,100,80,0.5,1);
-    FDrive.pixel_trun_move_color(AV,80,40,600,AIred,1,0);
-    wait(100,msec);
-    
+    // 二：持桩
+    ring_convey_spin = false; // 做准备吃半环
+    FDrive.moveInches(10, 70, 800, 1);
+    FDrive.turnToTarget({-25, -48}, 70, 2500, 0, 0);
+    FDrive.moveInches(40, 70, 2000, 0);
+    FDrive.moveInches(13, 30, 1000, 0);
+    gas_hold.state(100, pct);
+    task::sleep(200);
 
-    // FDrive.turnToTarget({72,72},80,1000);
-    // wait(100,msec);
-    FDrive.moveInches_wopid(8,100,400,1,1);
-    FDrive.pixel_trun_move_color(AV,80,30,1000,AIred,1,0);
-    FDrive.VRUN(60,60);
-    wait(500,msec);
-    
-    FDrive.moveInches_wopid(10,80,400,1,1,0);
-    wait(100,msec);
-    FDrive.turnToAngle(imu.angle()+180,80,1000);
-    wait(100,msec);
-    FDrive.moveInches_wopid(14,80,600,1,1,0);
-    gas_hold.state(0,pct);
-    return ;
-    #endif
+    // 三：转向，走直线吃环
+    ring_convey_spin = true;
+    roller_group.spin(forward, 100, pct);
+    FDrive.turnToAngle(90, 70, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    // FDrive.moveInches(74, 40, 5000, 1);
+    task::sleep(600);
 
-    printf("auto_time = %.2lf\n",mytime.time(sec));
+    // 四：转向角，清理角环
+    // 吃第一个环
+    // FDrive.turnToAngle(135, 70, 1000, 1);
+    // FDrive.moveInches(20, 90, 1000, 1);
+    // task::sleep(300);   // 500
+    // FDrive.moveInches(10, 70, 1000, 0);
+    // // 循环两次吃环
+    // FDrive.moveInches(15, 90, 1000, 1);
+    // task::sleep(300);   // 500
+    // FDrive.moveInches(10, 70, 1000, 0);
+    // 放桩到角落
+    FDrive.turnToAngle(315, 70, 1000, 1);
+    ring_convey_spin = false;
+    gas_hold.state(0, pct);
+    FDrive.moveInches(5, 70, 1000, 1);
+    FDrive.moveInches(25, 100, 1000, 0);
+    task::sleep(200);
+    FDrive.moveInches(10, 40, 1000, 1);
+
+    // FDrive.moveInches(20, 70, 1000, 1);
+    // FDrive.turnToAngle(135, 70, 1000, 1);
+    // FDrive.moveInches(30, 70, 1000, 1);
+    // FDrive.moveInches(20, 70, 1000, 0);
+
+    // 五：吃第二个桩
+    FDrive.turnToAngle(315, 70, 1200, 1);
+    FDrive.moveInches(15, 70, 1000, 1);
+    ring_convey_spin = false;
+    FDrive.turnToAngle(135, 70, 1200, 1);
+    FDrive.moveInches(50, 50, 3000, 0);
+    gas_hold.state(100, pct);
+    task::sleep(200);
+
+    // 六：转向，走直线吃环，一路冲到对面
+    FDrive.turnToAngle(315, 70, 2000, 1);
+    // FDrive.moveInches(20, 70, 2000, 1); // 20
+    FDrive.moveInches(10, 70, 2000, 1);
+    ring_convey_spin = true;
+    task::sleep(1200); // 800
+    ring_convey_spin = false;
+    // 出塔
+    FDrive.moveInches(35, 70, 2000, 1);
+    ring_convey_spin = true;
+    // FDrive.moveInches(80, 70, 2500, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    // FDrive.moveInches(24, 50, 2000, 1);
+
+    // 七：转向，把桩放角落里
+    FDrive.moveInches(10, 70, 2000, 0);
+    FDrive.turnToAngle(135, 70, 2000, 1);
+    ring_convey_spin = false;
+    gas_hold.state(0, pct);
+    FDrive.moveInches(20, 70, 1000, 0);
+
+    // 八：吃第三个桩
+    ring_convey_spin = false;
+    FDrive.moveInches(12, 70, 2000, 1);
+    FDrive.turnToAngle(270, 70, 2000, 1);
+    FDrive.moveInches(30, 30, 2000, 0);
+    gas_hold.state(100, pct);
+    task::sleep(200);
+
+    // 九：转向，走直线吃环，一路冲到对面
+    ring_convey_spin = true;
+    FDrive.turnToAngle(90, 70, 2000, 1);
+    // FDrive.moveInches(65, 40, 3500, 1); // 70
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    task::sleep(600);
+
+    // FDrive.moveInches(74, 40, 5000, 1
+    // task::sleep(400);
+
+    // 十：转向，吃角落的环
+    // FDrive.turnToAngle(45, 70, 2000, 1);
+    // FDrive.moveInches(25, 90, 1000, 1);
+    // task::sleep(500);
+    // FDrive.moveInches(10, 70, 1000, 0);
+    // // 循环两次吃环
+    // FDrive.moveInches(10, 90, 1000, 1);
+    // task::sleep(500);
+    // FDrive.moveInches(10, 70, 1000, 0);
+    // 放桩到角落
+    FDrive.turnToAngle(225, 70, 2000, 1);
+    FDrive.moveInches(10, 70, 1000, 0);
+    ring_convey_spin = false;
+    gas_hold.state(0, pct);
+    FDrive.moveInches(5, 70, 1000, 1);
+    FDrive.moveInches(25, 90, 1000, 0);
+    task::sleep(200);
+    FDrive.moveInches(10, 40, 1000, 1);
+    // FDrive.moveInches(20, 80, 1000, 1);
+    // FDrive.turnToAngle(45, 70, 1000, 1);
+    // FDrive.moveInches(30, 70, 1000, 1);
+    // FDrive.moveInches(20, 70, 1000, 0);
+
+    // 十一：吃第四个桩
+    FDrive.turnToAngle(225, 70, 1200, 1);
+    FDrive.moveInches(30, 70, 1000, 1);
+    FDrive.moveInches(10, 70, 1000, 0);
+    FDrive.turnToAngle(45, 70, 1200, 1);
+    ring_convey_spin = false;
+    FDrive.moveInches(45, 30, 1500, 0);
+    gas_hold.state(100, pct);
+    task::sleep(200);
+
+    // 十二：转向，走直线吃环，一路冲到对面
+    FDrive.turnToAngle(225, 70, 2000, 1);
+    FDrive.moveInches(70, 70, 2500, 1);
+    // 出塔
+
+    ring_convey_spin = true;
+    FDrive.moveInches(50, 70, 2000, 1);
+    FDrive.turnToAngle(45, 70, 2000, 1);
+    gas_hold.state(0, pct);
+    FDrive.moveInches(10, 70, 1000, 0);
+    FDrive.moveInches(20, 70, 1000, 1);
+
+    // 十三：吃第五个桩
+    ring_convey_spin = false;
+    FDrive.turnToAngle(90, 70, 1000, 1);
+    FDrive.moveInches(80, 100, 3000, 1);
+    FDrive.turnToAngle(0, 70, 1000, 1);
+    gas_head.state(100, pct);
+    FDrive.moveInches(30, 100, 1500, 1);
+    wait(100, msec);
+    gas_head.state(0, pct);
+    wait(1000, msec);
+    FDrive.turnToAngle(180, 70, 1000, 1);
+    FDrive.moveInches(40, 30, 1500, 0);
+    gas_hold.state(100, pct);
+    ring_convey_spin = true;
+
+    printf("auto_time = %.2lf\n", mytime.time(sec));
 }
 
 void testcontrol()
 {
     // FDrive.turnToAngle(180, 70, 2000, 1);
     // FDrive.moveInches(24, 70, 2000, 0);
-        FDrive.turnToAngle(270, 70, 2000, 1);
-
+    FDrive.turnToAngle(270, 70, 2000, 1);
 }
 /***************************
 
       usercontrol run
 
  **************************/
-void test(){
+void test()
+{
     static bool status_hold = false;
-    if(!status_hold){
-        gas_hold.state(100,pct);
-    }else{
-        gas_hold.state(0,pct);
+    if (!status_hold)
+    {
+        gas_hold.state(100, pct);
+    }
+    else
+    {
+        gas_hold.state(0, pct);
     }
     status_hold = !status_hold;
 }
 
 void usercontrol()
 {
-  
+
     Controller1.ButtonL1.pressed([]()
                                  { 
                                     lift_arm.spin(forward, 100, pct); 
@@ -1354,31 +1436,25 @@ void usercontrol()
                                       lift_arm.spin(forward, 0, pct);
                                       // lift_arm.stop(hold);
                                   });
-                                  
+
     Controller1.ButtonY.pressed([]()
-                                  {
+                                {
                                     stuck_open = false;
                                      thread liftring(Arm2getring); });
     Controller1.ButtonRight.pressed([]()
-                                  { 
+                                    { 
                                     FDrive.hat_color_edge(AV,40,20,1500,AIred,0,0);
                                     lift_arm.spin(forward, 100, pct);
                                     wait(800, msec);
                                     lift_arm.spin(forward, 0, pct);
                                     lift_arm.spin(reverse, 100, pct);
-                                    wait(800, msec);
-                                   });
-
-
-
-
-
+                                    wait(800, msec); });
 
     bool status_all_forward = false;
     bool status_all_reverse = false;
     bool status_hold = false;
     bool status_head = false;
-    bool status_lift =false;
+    bool status_lift = false;
     bool status_pull = false;
 
     static bool buttonBpressed = false;
@@ -1392,10 +1468,13 @@ void usercontrol()
     {
         FDrive.ManualDrive_nonPID();
 
-        if(Controller1.ButtonB.pressing()){
-            if(buttonBpressed){
-                
-            }else{
+        if (Controller1.ButtonB.pressing())
+        {
+            if (buttonBpressed)
+            {
+            }
+            else
+            {
                 buttonBpressed = true;
                 if (!status_hold)
                 {
@@ -1407,16 +1486,20 @@ void usercontrol()
                 }
                 status_hold = !status_hold; // 切换状态
             }
-        }else{
+        }
+        else
+        {
             buttonBpressed = false;
         }
 
-
-        if(Controller1.ButtonA.pressing()){
-            if(buttonApressed){
-
-            }else{
-                buttonApressed=true;
+        if (Controller1.ButtonA.pressing())
+        {
+            if (buttonApressed)
+            {
+            }
+            else
+            {
+                buttonApressed = true;
                 if (!status_head)
                 {
                     gas_head.state(100, pct);
@@ -1427,15 +1510,20 @@ void usercontrol()
                 }
                 status_head = !status_head; // 切换状态
             }
-        }else{
+        }
+        else
+        {
             buttonApressed = false;
         }
 
-        if(Controller1.ButtonR1.pressing()){
-            if(buttonR1pressed){
-
-            }else{
-                buttonR1pressed =true;
+        if (Controller1.ButtonR1.pressing())
+        {
+            if (buttonR1pressed)
+            {
+            }
+            else
+            {
+                buttonR1pressed = true;
                 status_all_reverse = false;
                 if (!status_all_forward)
                 {
@@ -1444,26 +1532,30 @@ void usercontrol()
                     reinforce_stop = false;
                     roller_group.spin(forward, 100, pct);
                     is_reverse = false;
-
                 }
                 else
                 {
                     manual = true;
                     reinforce_stop = true;
                     ring_convey_spin = false;
-                    roller_group.spin(forward,0,pct); // 停止电机旋转
-                    is_reverse  =false;
+                    roller_group.spin(forward, 0, pct); // 停止电机旋转
+                    is_reverse = false;
                 }
                 status_all_forward = !status_all_forward;
             }
-        }else{
+        }
+        else
+        {
             buttonR1pressed = false;
         }
 
-        if(Controller1.ButtonR2.pressing()){
-            if(buttonR2pressed){
-
-            }else{
+        if (Controller1.ButtonR2.pressing())
+        {
+            if (buttonR2pressed)
+            {
+            }
+            else
+            {
                 buttonR2pressed = true;
                 status_all_forward = false;
                 if (!status_all_reverse)
@@ -1484,17 +1576,22 @@ void usercontrol()
                     // convey_belt.spin(reverse,0,pct);
                     is_reverse = true;
                 }
-                status_all_reverse = !status_all_reverse; 
+                status_all_reverse = !status_all_reverse;
             }
-        }else{
-            buttonR2pressed =false;
+        }
+        else
+        {
+            buttonR2pressed = false;
         }
 
-        if(Controller1.ButtonDown.pressing()){
-            if(buttonDownpressed){
-
-            }else{
-                buttonDownpressed =true;
+        if (Controller1.ButtonDown.pressing())
+        {
+            if (buttonDownpressed)
+            {
+            }
+            else
+            {
+                buttonDownpressed = true;
                 if (!status_lift)
                 {
                     gas_lift.state(100, pct);
@@ -1505,15 +1602,20 @@ void usercontrol()
                 }
                 status_lift = !status_lift; // 切换状态
             }
-        }else{
-            buttonDownpressed =false;
+        }
+        else
+        {
+            buttonDownpressed = false;
         }
 
-        if(Controller1.ButtonLeft.pressing()){
-            if(buttonLeftpressed){
-
-            }else{
-                buttonLeftpressed =true;
+        if (Controller1.ButtonLeft.pressing())
+        {
+            if (buttonLeftpressed)
+            {
+            }
+            else
+            {
+                buttonLeftpressed = true;
                 if (!status_pull)
                 {
                     gas_pull.state(100, pct);
@@ -1524,15 +1626,17 @@ void usercontrol()
                 }
                 status_pull = !status_pull; // 切换状态
             }
-        }else{
-            buttonLeftpressed =false;
         }
-        
+        else
+        {
+            buttonLeftpressed = false;
+        }
+
         if (Controller1.ButtonX.pressing())
         {
             autonomous();
-            //skillautonoumous();
-            // testcontrol();
+            // skillautonoumous();
+            //  testcontrol();
         }
     }
 }
@@ -1548,7 +1652,6 @@ int main()
 #endif
     Competition.drivercontrol(usercontrol);
     pre_auton();
-    
 
     return 0;
 }
