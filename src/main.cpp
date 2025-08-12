@@ -25,7 +25,7 @@ enum AUTO_MODE
 };
 /*---------------  模式选择  ---------------*/
 // 如果进行技能赛就def，否则注释，进行自动
-// #define SKILL
+#define SKILL
 // 如果用里程计就def，否则注释，用雷达
 #define ODOM
 // 如果要开启远程调试就def，否则就注释
@@ -37,10 +37,13 @@ enum AUTO_MODE
 // #define RED_MINUS_DEFENSE
 // #define RED_MINUS_MID
 // #define BLUE_MINUS_ATTACK
-#define BLUE_MINUS_DEFENSE
+// #define BLUE_MINUS_DEFENSE
 // #define BLUE_MINUS_MID
 
 /*-------------------------------------------*/
+#ifdef SKILL
+#define RED
+#endif
 
 #ifdef RED_MINUS_ATTACK
 #define RED
@@ -93,7 +96,7 @@ bool is_red = false;
 */
 
 pidParams fwd_pid(5, 0.0, 10, 10, 0.1, fwd_minSpeed_with_stake * 12 / 8.0, 1), // fwd_pid(3.7, 0.05, 9, 3, 0.08, 25, 3)turn_pid(1.5, 0, 13, 15, 0.5, 16, 3)
-    turn_pid(1.5, 0, 13, 15, 0.5, 18, 3),                                      // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
+    turn_pid(1.6, 0, 13, 15, 0.5, 20, 3),                                      // turn_pid(1.5, 0, 11.5, 15, 0.35, 10, 5)ft_minSpeed_with_staketurn_pid(5, 0.01, 30, 15, 0.5, 0, 3)
     cur_pid_2(3.2, 0.05, 1, 3, 1, 10, 15),                                     // 抢桩时候的参 cur_pid(3, 0.05, 0.05, 3, 1, 60, 15),   // 抢桩时候的参数  //
     cur_pid(1, 0.05, 0.05, 3, 1, 15, 15),                                      // 其他时候的参数
     straightline_pid(1, 0.00, 0.5, 0.5, 0.5, 0, 0),
@@ -494,12 +497,9 @@ int GPS_update()
  **************************/
 // 设置初始位置、角度
 #ifdef SKILL
-// 初始位置，单位为inches
-double init_pos_x = -60; // -60
-double init_pos_y = 24;
-
-// 逆时针角度，范围在0 ~ 360°之间
-double init_angle = 270;
+double init_pos_x = -58; // -60
+double init_pos_y = 0;
+double init_angle = 90;
 // double init_pos_x = 0; // -60
 // double init_pos_y = 0;
 
@@ -1222,7 +1222,7 @@ void skillautonoumous()
     roller_group.spin(forward, 100, pct);
     FDrive.moveInches(10, 70, 800, 1);
     task::sleep(200);
-    FDrive.moveInches(14, 70, 800, 0);
+    FDrive.moveInches(14.5, 70, 800, 0);
     roller_group.stop(hold);
     FDrive.simpleMove(20, 0.01);
     ring_convey_spin = true;
@@ -1246,22 +1246,31 @@ void skillautonoumous()
     ring_convey_spin = true;
     roller_group.spin(forward, 100, pct);
     FDrive.turnToAngle(90, 70, 2000, 1);
+
+    // FDrive.moveInches(78, 50, 10000, 1);
+
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
-    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(30, 50, 2000, 1);
+
     // FDrive.moveInches(74, 40, 5000, 1);
     task::sleep(600);
 
     // 四：转向角，清理角环
     // 吃第一个环
-    // FDrive.turnToAngle(135, 70, 1000, 1);
-    // FDrive.moveInches(20, 90, 1000, 1);
-    // task::sleep(300);   // 500
-    // FDrive.moveInches(10, 70, 1000, 0);
-    // // 循环两次吃环
+    FDrive.turnToAngle(135, 70, 1000, 1);
+    roller_group.spin(reverse, 100, pct);
+    FDrive.moveInches(35, 90, 1000, 1);
+    task::sleep(200);
+    FDrive.moveInches(5, 70, 1000, 1);
+    roller_group.spin(forward, 100, pct);
+    task::sleep(500);
+    FDrive.moveInches(10, 70, 1000, 0);
+    // 循环两次吃环
     // FDrive.moveInches(15, 90, 1000, 1);
-    // task::sleep(300);   // 500
+    // task::sleep(300); // 500
     // FDrive.moveInches(10, 70, 1000, 0);
+
     // 放桩到角落
     FDrive.turnToAngle(315, 70, 1000, 1);
     ring_convey_spin = false;
@@ -1293,10 +1302,12 @@ void skillautonoumous()
     task::sleep(1200); // 800
     ring_convey_spin = false;
     // 出塔
+    FDrive.turnToAngle(310, 70, 100, 1);
     FDrive.moveInches(35, 70, 2000, 1);
     ring_convey_spin = true;
     // FDrive.moveInches(80, 70, 2500, 1);
     FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.turnToAngle(300, 70, 100, 1);
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
     // FDrive.moveInches(24, 50, 2000, 1);
@@ -1318,11 +1329,12 @@ void skillautonoumous()
 
     // 九：转向，走直线吃环，一路冲到对面
     ring_convey_spin = true;
-    FDrive.turnToAngle(90, 70, 2000, 1);
+    FDrive.turnToAngle(90, 70, 3000, 1);
+    printf("here!");
     // FDrive.moveInches(65, 40, 3500, 1); // 70
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
-    FDrive.moveInches(24, 50, 2000, 1);
+    FDrive.moveInches(22, 50, 2000, 1);
     task::sleep(600);
 
     // FDrive.moveInches(74, 40, 5000, 1
@@ -1337,6 +1349,17 @@ void skillautonoumous()
     // FDrive.moveInches(10, 90, 1000, 1);
     // task::sleep(500);
     // FDrive.moveInches(10, 70, 1000, 0);
+
+    // 吃角
+
+    FDrive.turnToAngle(45, 70, 1000, 1);
+    roller_group.spin(reverse, 100, pct);
+    FDrive.moveInches(35, 90, 1000, 1);
+    task::sleep(300);
+    roller_group.spin(forward, 100, pct);
+    task::sleep(500);
+    FDrive.moveInches(10, 70, 1000, 0);
+
     // 放桩到角落
     FDrive.turnToAngle(225, 70, 2000, 1);
     FDrive.moveInches(10, 70, 1000, 0);
@@ -1394,8 +1417,9 @@ void skillautonoumous()
 void testcontrol()
 {
     // FDrive.turnToAngle(180, 70, 2000, 1);
-    // FDrive.moveInches(24, 70, 2000, 0);
-    FDrive.turnToAngle(270, 70, 2000, 1);
+    FDrive.moveInches(24, 70, 2000, 1);
+    FDrive.turnToAngle(270, 70, 10000, 1);
+    FDrive.moveInches(24, 70, 2000, 1);
 }
 /***************************
 
@@ -1634,9 +1658,9 @@ void usercontrol()
 
         if (Controller1.ButtonX.pressing())
         {
-            autonomous();
-            // skillautonoumous();
-            //  testcontrol();
+            // autonomous();
+            skillautonoumous();
+            // testcontrol();
         }
     }
 }

@@ -68,5 +68,6 @@
 		"*.main": "cpp",
 		"memory": "cpp"
 	},
-	"cmake.sourceDirectory": "/Users/makamac/Desktop/PROS/NEW-VEX-TJU-LIB/include/eigen/doc/examples"
+	"cmake.sourceDirectory": "/Users/makamac/Desktop/PROS/NEW-VEX-TJU-LIB/include/eigen/doc/examples",
+	"cmake.ignoreCMakeListsMissing": true
 }
