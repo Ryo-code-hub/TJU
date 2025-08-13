@@ -183,13 +183,13 @@ int color_detect()
         {
             double hue_value = RING_OpticalSensor.hue();
             // printf("color hue_value: %lf\n", hue_value);
-            if (hue_value < 90 || hue_value > 290)
+            if (hue_value < 90 || hue_value > 300)
             {
                 pre_color = RED_COLOR;
                 // printf("red\n");
                 // printf("hue_value: %lf\n", hue_value);
             }
-            else if (hue_value > 100 && hue_value < 290)
+            else if (hue_value > 100 && hue_value < 250)
             {
                 pre_color = BLUE_COLOR;
                 // printf("blue\n");
