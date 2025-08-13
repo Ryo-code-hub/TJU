@@ -716,6 +716,7 @@ void pre_auton()
         thread Lidar_update_(Lidar_update);
     }
     lift_arm.stop(hold);
+    ring_convey_spin = false;
     // ArmRotationSensor.setPosition(0, deg);
     is_high_speed = true;
     // GPS更新线程
@@ -1236,19 +1237,17 @@ void skillautonoumous()
     // 二：持桩
     ring_convey_spin = false; // 做准备吃半环
     FDrive.moveInches(10, 70, 800, 1);
-    FDrive.turnToTarget({-25, -48}, 70, 2500, 0, 0);
+    FDrive.turnToTarget({-25, -48}, 70, 2500, 1, 0);
     FDrive.moveInches(40, 70, 2000, 0);
-    FDrive.moveInches(13, 30, 1000, 0);
+    FDrive.moveInches(14.3, 30, 1000, 0);
     gas_hold.state(100, pct);
     task::sleep(200);
 
     // 三：转向，走直线吃环
-    ring_convey_spin = true;
     roller_group.spin(forward, 100, pct);
+    ring_convey_spin = true;
     FDrive.turnToAngle(90, 70, 2000, 1);
-
     // FDrive.moveInches(78, 50, 10000, 1);
-
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(30, 50, 2000, 1);
@@ -1261,22 +1260,16 @@ void skillautonoumous()
     FDrive.turnToAngle(135, 70, 1000, 1);
     roller_group.spin(reverse, 100, pct);
     FDrive.moveInches(35, 90, 1000, 1);
-    task::sleep(200);
-    FDrive.moveInches(5, 70, 1000, 1);
     roller_group.spin(forward, 100, pct);
-    task::sleep(500);
+    task::sleep(200);
     FDrive.moveInches(10, 70, 1000, 0);
-    // 循环两次吃环
-    // FDrive.moveInches(15, 90, 1000, 1);
-    // task::sleep(300); // 500
-    // FDrive.moveInches(10, 70, 1000, 0);
 
     // 放桩到角落
     FDrive.turnToAngle(315, 70, 1000, 1);
     ring_convey_spin = false;
     gas_hold.state(0, pct);
     FDrive.moveInches(5, 70, 1000, 1);
-    FDrive.moveInches(25, 100, 1000, 0);
+    FDrive.moveInches(20, 100, 1000, 0);
     task::sleep(200);
     FDrive.moveInches(10, 40, 1000, 1);
 
@@ -1296,18 +1289,17 @@ void skillautonoumous()
 
     // 六：转向，走直线吃环，一路冲到对面
     FDrive.turnToAngle(315, 70, 2000, 1);
+    ring_convey_spin = true;
     // FDrive.moveInches(20, 70, 2000, 1); // 20
     FDrive.moveInches(10, 70, 2000, 1);
-    ring_convey_spin = true;
-    task::sleep(1200); // 800
-    ring_convey_spin = false;
+    task::sleep(300); // 800
+
     // 出塔
-    FDrive.turnToAngle(310, 70, 100, 1);
     FDrive.moveInches(35, 70, 2000, 1);
     ring_convey_spin = true;
     // FDrive.moveInches(80, 70, 2500, 1);
     FDrive.moveInches(24, 50, 2000, 1);
-    FDrive.turnToAngle(300, 70, 100, 1);
+    FDrive.turnToAngle(305, 70, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
     // FDrive.moveInches(24, 50, 2000, 1);
@@ -1320,22 +1312,22 @@ void skillautonoumous()
     FDrive.moveInches(20, 70, 1000, 0);
 
     // 八：吃第三个桩
-    ring_convey_spin = false;
-    FDrive.moveInches(12, 70, 2000, 1);
+    FDrive.moveInches(11.5, 70, 2000, 1);
     FDrive.turnToAngle(270, 70, 2000, 1);
-    FDrive.moveInches(30, 30, 2000, 0);
+    FDrive.moveInches(31, 30, 2000, 0);
     gas_hold.state(100, pct);
     task::sleep(200);
 
     // 九：转向，走直线吃环，一路冲到对面
-    ring_convey_spin = true;
-    FDrive.turnToAngle(90, 70, 3000, 1);
-    printf("here!");
+    FDrive.turnToAngle(85, 70, 4000, 1);
+    printf("here!\n");
     // FDrive.moveInches(65, 40, 3500, 1); // 70
+    ring_convey_spin = true;
     FDrive.moveInches(24, 50, 2000, 1);
     FDrive.moveInches(24, 50, 2000, 1);
-    FDrive.moveInches(22, 50, 2000, 1);
-    task::sleep(600);
+    FDrive.turnToAngle(90, 70, 2000, 1);
+    FDrive.moveInches(24, 50, 2000, 1);
+    task::sleep(400);
 
     // FDrive.moveInches(74, 40, 5000, 1
     // task::sleep(400);
@@ -1352,21 +1344,22 @@ void skillautonoumous()
 
     // 吃角
 
-    FDrive.turnToAngle(45, 70, 1000, 1);
-    roller_group.spin(reverse, 100, pct);
-    FDrive.moveInches(35, 90, 1000, 1);
+    FDrive.turnToAngle(40, 70, 1000, 1);
+    gas_hold.state(100, pct);
     task::sleep(300);
+    roller_group.spin(reverse, 100, pct);
+    FDrive.moveInches(35, 90, 1200, 1);
     roller_group.spin(forward, 100, pct);
-    task::sleep(500);
+    ring_convey_spin = true;
+    task::sleep(200);
     FDrive.moveInches(10, 70, 1000, 0);
 
     // 放桩到角落
-    FDrive.turnToAngle(225, 70, 2000, 1);
-    FDrive.moveInches(10, 70, 1000, 0);
+    FDrive.turnToAngle(225, 70, 1000, 1);
     ring_convey_spin = false;
     gas_hold.state(0, pct);
     FDrive.moveInches(5, 70, 1000, 1);
-    FDrive.moveInches(25, 90, 1000, 0);
+    FDrive.moveInches(20, 100, 1000, 0);
     task::sleep(200);
     FDrive.moveInches(10, 40, 1000, 1);
     // FDrive.moveInches(20, 80, 1000, 1);
@@ -1375,7 +1368,7 @@ void skillautonoumous()
     // FDrive.moveInches(20, 70, 1000, 0);
 
     // 十一：吃第四个桩
-    FDrive.turnToAngle(225, 70, 1200, 1);
+    FDrive.turnToAngle(216, 70, 1200, 1);
     FDrive.moveInches(30, 70, 1000, 1);
     FDrive.moveInches(10, 70, 1000, 0);
     FDrive.turnToAngle(45, 70, 1200, 1);
@@ -1385,41 +1378,60 @@ void skillautonoumous()
     task::sleep(200);
 
     // 十二：转向，走直线吃环，一路冲到对面
-    FDrive.turnToAngle(225, 70, 2000, 1);
+    ring_convey_spin = true;
+    FDrive.turnToAngle(217, 70, 2000, 1);
     FDrive.moveInches(70, 70, 2500, 1);
     // 出塔
-
-    ring_convey_spin = true;
+    FDrive.turnToAngle(225, 70, 2000, 1);
     FDrive.moveInches(50, 70, 2000, 1);
     FDrive.turnToAngle(45, 70, 2000, 1);
     gas_hold.state(0, pct);
     FDrive.moveInches(10, 70, 1000, 0);
     FDrive.moveInches(20, 70, 1000, 1);
 
+    // 挂
+    FDrive.turnToAngle(40, 70, 1000, 1);
+    gas_lift.state(100, pct);
+    FDrive.moveInches(60, 70, 1000, 1);
+    gas_lift.state(0, pct);
+
     // 十三：吃第五个桩
-    ring_convey_spin = false;
-    FDrive.turnToAngle(90, 70, 1000, 1);
-    FDrive.moveInches(80, 100, 3000, 1);
-    FDrive.turnToAngle(0, 70, 1000, 1);
-    gas_head.state(100, pct);
-    FDrive.moveInches(30, 100, 1500, 1);
-    wait(100, msec);
-    gas_head.state(0, pct);
-    wait(1000, msec);
-    FDrive.turnToAngle(180, 70, 1000, 1);
-    FDrive.moveInches(40, 30, 1500, 0);
-    gas_hold.state(100, pct);
-    ring_convey_spin = true;
+    // ring_convey_spin = false;
+    // FDrive.turnToAngle(90, 70, 1000, 1);
+    // FDrive.moveInches(90, 100, 3000, 1);
+    // FDrive.turnToAngle(0, 70, 1000, 1);
+    // gas_head.state(100, pct);
+    // FDrive.moveInches(30, 100, 1500, 1);
+    // wait(100, msec);
+    // gas_head.state(0, pct);
+    // wait(1000, msec);
+    // FDrive.turnToAngle(180, 70, 1000, 1);
+    // FDrive.moveInches(40, 30, 1500, 0);
+    // gas_hold.state(100, pct);
+    // ring_convey_spin = true;
 
     printf("auto_time = %.2lf\n", mytime.time(sec));
 }
 
 void testcontrol()
 {
-    // FDrive.turnToAngle(180, 70, 2000, 1);
-    FDrive.moveInches(24, 70, 2000, 1);
-    FDrive.turnToAngle(270, 70, 10000, 1);
-    FDrive.moveInches(24, 70, 2000, 1);
+    ring_convey_spin = true;
+    gas_hold.state(100, pct);
+    task::sleep(300);
+    roller_group.spin(reverse, 100, pct);
+    FDrive.moveInches(35, 90, 1000, 1);
+    roller_group.spin(forward, 100, pct);
+    task::sleep(200);
+    FDrive.moveInches(10, 70, 1000, 0);
+
+    // 放桩到角落
+    FDrive.turnToAngle(270, 70, 1000, 1);
+    ring_convey_spin = false;
+    gas_hold.state(0, pct);
+    FDrive.moveInches(5, 70, 1000, 1);
+    FDrive.moveInches(20, 100, 1000, 0);
+    task::sleep(200);
+    FDrive.moveInches(10, 40, 1000, 1);
 }
 /***************************
 
@@ -1588,7 +1600,6 @@ void usercontrol()
                     ring_convey_spin = true;
                     reinforce_stop = false;
                     roller_group.spin(reverse, 100, pct);
-
                     is_reverse = true;
                 }
                 else

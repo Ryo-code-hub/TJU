@@ -24,13 +24,13 @@ namespace tjulib
         {
             timer time;
             time.clear();
-            while(time.time(msec) < sec * 1000)
+            while (time.time(msec) < sec * 1000)
             {
                 VRUNStraight(vel, vel, vel * 0.55);
                 task::sleep(20 * sec);
             }
-            
-            VRUN(0,0);
+
+            VRUN(0, 0);
             task::sleep(20);
         }
 
@@ -80,13 +80,12 @@ namespace tjulib
                 VRUN(finalTurnSpeed, -finalTurnSpeed);
                 task::sleep(5);
             }
-            printf("angle_error: %lf \n", targetDeg - currentAngle);
+            printf("angle_error: %lf \n\n", targetDeg - currentAngle);
             turnControl->resetpid();
 
             VRUN(0, 0);
             setStop(vex::brakeType::brake);
         }
-
 
         // distance of base (inches)
         void moveInches(T inches, T maxSpeed, double maxtime_ms = 5000, int fwd = 1)
@@ -113,32 +112,32 @@ namespace tjulib
                 }
                 finalFwdSpeed = fwdControl->pidCalcu(targetDistant, maxSpeed); // Plug angle into turning PID and get the resultant speed
 
-                if (fabs(finalFwdSpeed)<fwdControl->params->minSpeed) //这个if()
+                if (fabs(finalFwdSpeed) < fwdControl->params->minSpeed) // 这个if()
+                {
+                    if (finalFwdSpeed >= 0)
                     {
-                        if(finalFwdSpeed >= 0)
-                        {
-                            finalFwdSpeed = fwdControl->params->minSpeed;
-                        }
-                        else
-                        {
-                            finalFwdSpeed = - fwdControl->params->minSpeed;
-                        }
+                        finalFwdSpeed = fwdControl->params->minSpeed;
                     }
+                    else
+                    {
+                        finalFwdSpeed = -fwdControl->params->minSpeed;
+                    }
+                }
                 if (!fwd)
                     finalFwdSpeed = -finalFwdSpeed;
-                
+
                 // VRUNStraight(finalFwdSpeed, finalFwdSpeed, finalFwdSpeed * 0.45);
-                //VRUN(finalFwdSpeed, finalFwdSpeed);
+                // VRUN(finalFwdSpeed, finalFwdSpeed);
                 KP_VRUNStraight(finalFwdSpeed, finalFwdSpeed, initial_Angle);
                 task::sleep(25);
             }
             setStop(vex::brakeType::brake);
             printf("angle_error: %lf \n", imu.angle() - initial_Angle);
-            printf("dis_error: %lf \n", inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2));
+            printf("dis_error: %lf \n\n", inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2));
             fwdControl->resetpid();
         }
 
-        void moveInches_wopid(T inches, T Speed, double maxtime_ms , T final_dis, int pow,int fwd = 1)
+        void moveInches_wopid(T inches, T Speed, double maxtime_ms, T final_dis, int pow, int fwd = 1)
         {
             double initial_Angle = imu.angle();
             timer mytime;
@@ -150,13 +149,13 @@ namespace tjulib
             while (targetDistant > 0) // If within acceptable distance, PID output is zero.
             {
                 targetDistant = inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2); // Obtain the closest angle to the target position
-                if( targetDistant > final_dis)
+                if (targetDistant > final_dis)
                 {
                     finalFwdSpeed = Speed;
                 }
                 else
                 {
-                    for(int i = 0; i < pow; i++)
+                    for (int i = 0; i < pow; i++)
                     {
                         finalFwdSpeed = finalFwdSpeed * (targetDistant / final_dis);
                     }
@@ -169,11 +168,11 @@ namespace tjulib
                 if (!fwd)
                     finalFwdSpeed = -finalFwdSpeed;
                 KP_VRUNStraight(finalFwdSpeed, finalFwdSpeed, initial_Angle);
-                //printf("final: %lf\n",finalFwdSpeed);
+                // printf("final: %lf\n",finalFwdSpeed);
                 task::sleep(5);
             }
             setStop(vex::brakeType::brake);
-            
+
             printf("angle_error: %lf \n", imu.angle() - initial_Angle);
             printf("dis_error: %lf \n", inches - fabs(startError - (position->LeftBaseDistance + position->RightBaseDistance) / 2));
             fwdControl->resetpid();
@@ -234,8 +233,6 @@ namespace tjulib
             turnToAngle(target_angle, maxSpeed, maxtime_ms, fwd);
         }
 
-        
-        
         void moveToTarget(Point target, T maxFwdSpeed, T maxTurnSpeed, double maxtime_ms, int fwd)
         {
             timer mytime;
