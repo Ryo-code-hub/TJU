@@ -71,13 +71,15 @@ extern motor L1;
 extern motor L2;
 extern motor L3;
 extern motor L4;
+// extern motor L5;
 extern motor R1;
 extern motor R2;
 extern motor R3;
 extern motor R4;
+// extern motor R5;
 
 extern motor_group lift_arm;
-extern motor_group roller_group;
+// extern motor_group roller_group;
 
 extern controller Controller1;
 extern motor side_bar;
@@ -93,6 +95,10 @@ extern pwm_out gas_lift;
 extern pwm_out gas_hold;
 extern pwm_out gas_head;
 extern pwm_out gas_up;
+
+extern pwm_out gas_input_A;     
+extern pwm_out gas_input_B;
+
 
 extern inertial imu;
 
@@ -110,9 +116,14 @@ extern vex::gps GPS_;
 extern vision Vision;
 extern vision Vision_front;
 
-extern motor convey_beltMotorA;
-extern motor convey_beltMotorB;
-extern motor_group convey_belt;
+// 传球电机
+extern motor FrontMotor1;
+extern motor FrontMotor2;
+extern motor FrontMotor3;
+extern motor FrontMotor4;
+extern motor BackMotor1;
+extern motor BackMotor2;
+extern motor BackMotor3;
 
 extern std::vector<vision::signature*>Red;
 extern std::vector<vision::signature*>Blue;
@@ -122,10 +133,11 @@ extern std::vector<vex::motor*> _leftMotors;
 extern std::vector<vex::motor*> _rightMotors;
 
 // 八角底盘电机组声明
-extern std::vector<vex::motor*> _lfMotors;
-extern std::vector<vex::motor*> _lbMotors;
-extern std::vector<vex::motor*> _rfMotors;
-extern std::vector<vex::motor*> _rbMotors;
+// extern std::vector<vex::motor*> _lfMotors;
+// extern std::vector<vex::motor*> _lbMotors;
+// extern std::vector<vex::motor*> _rfMotors;
+// extern std::vector<vex::motor*> _rbMotors;
+
 // vision signature
 extern vision::signature Red1;
 extern vision::signature Red2;

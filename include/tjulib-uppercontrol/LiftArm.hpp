@@ -30,24 +30,24 @@ namespace tjulib
 
     int Arm_Lift()
     {
-        lift_arm.spin(forward); // 电机正转
-        task::sleep(900);
-        lift_arm.setStopping(brakeType::hold);
-        lift_arm.stop(hold);
-        // 放环
-        convey_belt.spin(forward, 100, pct);
-        return 0;
+        // lift_arm.spin(forward); // 电机正转
+        // task::sleep(900);
+        // lift_arm.setStopping(brakeType::hold);
+        // lift_arm.stop(hold);
+        // // 放环
+        // convey_belt.spin(forward, 100, pct);
+        // return 0;
     }
 
     int Arm_Down()
     { // arm_lift和arm_down是一起配合使用的
-        task::sleep(400);
-        convey_belt.spin(forward, 0, pct);
-        lift_arm.spin(reverse, 50, pct); // 电机反转
-        task::sleep(1000);
-        lift_arm.setStopping(brakeType::hold);
-        lift_arm.stop(hold);
-        return 0;
+        // task::sleep(400);
+        // convey_belt.spin(forward, 0, pct);
+        // lift_arm.spin(reverse, 50, pct); // 电机反转
+        // task::sleep(1000);
+        // lift_arm.setStopping(brakeType::hold);
+        // lift_arm.stop(hold);
+        // return 0;
     }
 
     void Arm2getring()

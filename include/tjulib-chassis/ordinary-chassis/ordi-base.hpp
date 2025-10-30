@@ -183,10 +183,9 @@ namespace tjulib
             int rightX = Controller1.Axis1.position(percent);
             if (abs(leftY) < deadzone)
                 leftY = 0;
-            if (abs(rightX) < deadzone)
-                rightX = 0;
-
-            rightX = rightX * 1.3;
+            if (abs(rightX) < deadzone-5)
+                //rightX = 0;
+            rightX = rightX * fabs(rightX) / 150;
             VRUN(leftY + rightX, leftY - rightX);
         }
         // PID版本手动控制

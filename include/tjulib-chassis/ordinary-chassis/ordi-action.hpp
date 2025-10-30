@@ -87,7 +87,7 @@ namespace tjulib
             printf("2");
             //wait_for_press();
             // 开启吸环
-            roller_group.spin(forward, 100, pct);
+            // roller_group.spin(forward, 100, pct);
             ring_convey_spin = true;
             is_reverse = false;
             // moveInches(8,100,400,1);
